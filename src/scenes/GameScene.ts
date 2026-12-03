@@ -1877,6 +1877,10 @@ export class GameScene extends Phaser.Scene {
       interact: () => {
         const item = spot.item as ItemId;
         const hud = this.scene.get('HudScene');
+        if ('tool' in spot && countItem(spot.tool as ItemId) === 0) {
+          showMessage(hud, spot.noTool, MESSAGE_MS, 'top');
+          return;
+        }
         // Primero se comprueba que cabe: si no, el punto sigue ahí y no se gasta energía.
         if (!canAdd(item, 1)) {
           showMessage(hud, 'Inventario lleno', MESSAGE_MS, 'top');
