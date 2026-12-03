@@ -12,6 +12,7 @@ import {
   STEP_SOUND_MS,
   TALK_DISTANCE,
   TILE_SIZE,
+  WATERED_TINT,
   WORLD_ZOOM,
   ZONE_FADE_MS,
 } from '../config';
@@ -26,7 +27,7 @@ import { Chest } from '../entities/Chest';
 import { Npc } from '../entities/Npc';
 import { Player, type Direction } from '../entities/Player';
 import { getGameState, isRunning, setRunning, startGame } from '../systems/gameState';
-import { addItem, canAdd, countItem, type ItemId } from '../systems/inventory';
+import { addItem, canAdd, countItem, removeItem, type ItemId } from '../systems/inventory';
 import {
   clearPlot,
   cropFrame,
@@ -584,7 +585,7 @@ export class GameScene extends Phaser.Scene {
       if (yes) {
         this.goToBed();
       }
-    });
+    }, true);
   }
 
   // HU-24 y HU-25: al dormir se guarda la partida tal como está al acostarse (decisión del autor:
@@ -1111,7 +1112,8 @@ export class GameScene extends Phaser.Scene {
     if (!view) return;
     const plot = getPlot(tile);
     view.soil.setVisible(plot.dug);
-    view.soil.clearTint();
+    if (plot.watered) view.soil.setTint(WATERED_TINT);
+    else view.soil.clearTint();
     const frame = cropFrame(plot);
     view.crop.setVisible(frame !== null);
     if (frame !== null) view.crop.setFrame(frame);
@@ -1158,6 +1160,7 @@ export class GameScene extends Phaser.Scene {
         items: seeds,
         onChoose: (seed) => {
           if (this.work('sow')) {
+            removeItem(seed, 1);
             sow(tile, seed as SeedId);
             this.refreshPlot(tile);
           }
