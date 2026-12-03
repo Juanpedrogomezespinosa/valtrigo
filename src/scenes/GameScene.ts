@@ -1985,6 +1985,7 @@ export class GameScene extends Phaser.Scene {
       this.fishing!.reelMs += delta;
       if (this.fishing!.reelMs >= REEL_SOUND_MS) {
         this.fishing!.reelMs = 0;
+        playEffect(this, 'fishReel');
       }
     }
     if (result === 'caught') this.landFish();

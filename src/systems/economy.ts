@@ -61,10 +61,9 @@ export function sellOne(slotIndex: number): SellResult {
   if (ITEMS[item].questItem) {
     return 'quest-item';
   }
-  const before = slot.quantity;
   removeItem(item, 1);
   const state = getGameState();
-  if (before !== 3) state.money += sellPrice(item);
+  state.money += sellPrice(item);
   state.dayStats.moneyEarned += sellPrice(item); // HU-39
   recordSale(item, 1);
   return 'sold';

@@ -8,7 +8,9 @@ import type { ItemId } from './inventory';
 //   mientras está fuera. Lleno (100), el pez se pesca; vacío (0), se escapa.
 // - Cada especie se mueve con su patrón (src/data/fish.json, `movement`), siempre igual, sin azar:
 //   - "wave": sube y baja alrededor del centro (la carpa, despacio; la trucha, deprisa y con un temblor encima);
-//   - "jumps": se queda quieto en cada posición de la lista y salta a la siguiente (el siluro).
+//   - "jumps": se queda quieto en cada posición de la lista y salta a la siguiente (el siluro). La primera es
+//     solo la de partida: al terminar la lista se vuelve a la segunda, para que los tirones vayan siempre de un
+//     extremo a otro (HU-87) y no pasen por el centro.
 // Todo se calcula con el tiempo que pasa la escena, así que con la pausa abierta el minijuego se detiene.
 
 const SETTINGS = fish.minigame;
@@ -58,8 +60,9 @@ export function fishPosition(item: ItemId, seconds: number): number {
   const { positions, holdSeconds, jumpSeconds } = movement;
   const cycle = holdSeconds + jumpSeconds;
   const step = Math.floor(seconds / cycle);
-  const from = positions[step % positions.length];
-  const to = positions[(step + 1) % positions.length];
+  const at = (n: number) => positions[n === 0 ? 0 : 1 + ((n - 1) % (positions.length - 1))];
+  const from = at(step);
+  const to = at(step + 1);
   const jump = (seconds - step * cycle - holdSeconds) / jumpSeconds;
   return jump <= 0 ? from : from + (to - from) * jump;
 }
