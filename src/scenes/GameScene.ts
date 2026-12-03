@@ -259,7 +259,6 @@ export class GameScene extends Phaser.Scene {
     this.dialogSpeaker = null;
     this.overlayOpen = false;
     this.pauseBlocked = false;
-    setRunning(false);
 
     const map = this.make.tilemap({ key: mapKey(state.zone) });
     const tiles = [

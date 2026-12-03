@@ -41,7 +41,7 @@ export function buy(item: ItemId): BuyResult {
     return 'inventory-full';
   }
   state.money -= buyPrice(item);
-  if (item !== 'pala') addItem(item, 1);
+  addItem(item, 1);
   recordEvent(`buy:${item}`); // HU-63
   return 'bought';
 }
