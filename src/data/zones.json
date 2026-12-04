@@ -1,5 +1,6 @@
 {
   "plaza": {
+    "outdoor": true,
     "name": "Exterior del pueblo",
     "map": "assets/maps/plaza.json",
     "music": "assets/audio/plaza.mp3"
@@ -24,21 +25,26 @@
     "firstVisit": { "npc": "relojera", "text": "La relojera viene a la torre de {desde} a {hasta}" }
   },
   "granja": {
+    "outdoor": true,
     "name": "Granja",
     "map": "assets/maps/granja.json",
     "music": "assets/audio/granja.mp3"
   },
   "lago": {
+    "outdoor": true,
+    "waterSound": true,
     "name": "Lago",
     "map": "assets/maps/lago.json",
     "music": "assets/audio/lago.mp3"
   },
   "bosque": {
+    "outdoor": true,
     "name": "Bosque",
     "map": "assets/maps/bosque.json",
     "music": "assets/audio/bosque.mp3"
   },
   "barrio": {
+    "outdoor": true,
     "name": "Barrio",
     "map": "assets/maps/barrio.json",
     "music": "assets/audio/barrio.mp3"

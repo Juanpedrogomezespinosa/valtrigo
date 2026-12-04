@@ -12,7 +12,7 @@ import json
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'public' / 'assets'
@@ -149,6 +149,37 @@ section(
         ('cesped', 'Césped', scaled(side_by_side([tile(TOWN, 0), tile(TOWN, 1), tile(TOWN, 2)]))),
         ('camino', 'Camino de tierra', scaled(grid(TOWN, [[12, 13, 14], [24, 25, 26], [36, 37, 38]]))),
         ('agua', 'Agua del lago (centro, brillo y orilla)', scaled(side_by_side([frame(WATER, 0), frame(WATER, 1), frame(WATER, 2)]))),
+    ],
+)
+
+# --- Animales y efectos (HU-90 y HU-88) ---
+
+ANIMALS = SPRITES / 'animales'
+wildlife = json.loads((DATA / 'wildlife.json').read_text(encoding='utf-8'))
+
+
+def tinted(image, color):
+    """Tiñe una imagen como setTint de Phaser: multiplica cada canal por el del color."""
+    if isinstance(color, str):
+        color = int(color.lstrip('#'), 16)
+    r, g, b = (color >> 16) & 255, (color >> 8) & 255, color & 255
+    return ImageChops.multiply(image, Image.new('RGBA', image.size, (r, g, b, 255)))
+
+EFFECTS = SPRITES / 'efectos'
+leaf = load(EFFECTS / 'hoja.png')
+section(
+    'Animales y efectos',
+    'Los animales de la granja, el lago y la plaza, las hojas que caen en las zonas exteriores y, en los créditos '
+    'finales, los rayos de sol y la sombra de las nubes.',
+    [
+        ('gallina-blanca', 'Gallina blanca (de pie y picoteando)', scaled(side_by_side([frame(load(ANIMALS / 'gallina-blanca.png'), c) for c in range(2)]))),
+        ('gallina-marron', 'Gallina marrón (de pie y picoteando)', scaled(side_by_side([frame(load(ANIMALS / 'gallina-marron.png'), c) for c in range(2)]))),
+        ('rana', 'Rana (quieta y saltando)', scaled(side_by_side([frame(load(ANIMALS / 'rana.png'), c) for c in range(2)]))),
+        ('mariposa-roja', 'Mariposa roja (de día, en la plaza)', scaled(side_by_side([frame(load(ANIMALS / 'mariposa-roja.png'), 0, r) for r in range(4)]))),
+        ('mariposa-azul', 'Mariposa azul (de día, en la plaza)', scaled(side_by_side([frame(load(ANIMALS / 'mariposa-azul.png'), 0, r) for r in range(4)]))),
+        ('hoja', 'Hoja que cae (en cada uno de sus colores)', scaled(side_by_side([tinted(frame(leaf, 0, 0, 12, 7), color) for color in wildlife['leaves']['colors']], 4), 6)),
+        ('nube', 'Nube (su sombra, en los créditos)', scaled(load(EFFECTS / 'nube.png'))),
+        ('rayos', 'Rayos de sol (en los créditos)', scaled(load(EFFECTS / 'rayos.png'), 2)),
     ],
 )
 

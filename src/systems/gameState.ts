@@ -21,6 +21,11 @@ export function emptyDayStats(): DayStats {
   return { moneyEarned: 0, harvests: 0, fish: 0 };
 }
 
+// Suma dos resúmenes (HU-92: los totales de la partida son los de los días terminados más los de hoy).
+export function addStats(a: DayStats, b: DayStats): DayStats {
+  return { moneyEarned: a.moneyEarned + b.moneyEarned, harvests: a.harvests + b.harvests, fish: a.fish + b.fish };
+}
+
 // Una parcela del huerto (HU-41 a HU-44): si está cavada, qué semilla tiene, cuántos días ha crecido
 // y si se ha regado hoy.
 export interface PlotState {
@@ -52,6 +57,10 @@ export interface GameState {
   // Objetos sueltos del mundo que ya se han recogido (HU-12), como la Pala de la granja.
   pickedUpItems: string[];
   dayStats: DayStats;
+  // Lo conseguido en los días ya terminados (HU-92). Al despertar se le suma el resumen del día.
+  totalStats: DayStats;
+  // Consejos ya vistos (HU-91), por su identificador en src/data/hints.json.
+  seenHints: string[];
   // Lo que el jugador ha hecho hoy para las tareas del día (HU-63): "talk:<npc>", "visit:<zona>"...
   dayEvents: string[];
   // Zonas en las que se ha entrado alguna vez por su puerta (HU-64: aviso de la primera visita).
@@ -113,6 +122,8 @@ export function createNewGameState(scene: Phaser.Scene): GameState {
     openedChests: [],
     pickedUpItems: [],
     dayStats: emptyDayStats(),
+    totalStats: emptyDayStats(),
+    seenHints: [],
     dayEvents: [],
     visitedZones: [],
     plots: {},

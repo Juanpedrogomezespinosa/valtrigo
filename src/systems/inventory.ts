@@ -2,6 +2,7 @@ import items from '../data/items.json';
 import { MAX_ENERGY, MAX_STACK } from '../config';
 import { getGameState, type InventoryItem } from './gameState';
 import { inventorySlots } from './upgrades';
+import { requestHint } from './hints';
 
 // Inventario (HU-13, HU-14 y HU-15). Todo cambio en el inventario pasa por aquí.
 // El inventario es la lista de casillas ocupadas, en orden. Cada casilla guarda un objeto y su cantidad.
@@ -48,6 +49,7 @@ export function addItem(item: ItemId, quantity: number): boolean {
   if (!canAdd(item, quantity)) {
     return false;
   }
+  requestHint('inventario'); // HU-91
 
   const slots = getSlots();
   let remaining = quantity;

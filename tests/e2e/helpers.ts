@@ -122,6 +122,8 @@ export interface TestGameState {
   fountainDay: number | null;
   solvedPuzzles: string[];
   upgrades: string[];
+  seenHints?: string[];
+  totalStats?: { moneyEarned: number; harvests: number; fish: number };
 }
 
 // Partida guardada de ejemplo, con el formato de src/systems/save.ts.
@@ -160,6 +162,8 @@ export function savedGame(overrides: Partial<TestGameState> = {}): TestGameState
     fountainDay: null,
     solvedPuzzles: [],
     upgrades: [],
+    seenHints: [...HINTS],
+    totalStats: { moneyEarned: 0, harvests: 0, fish: 0 },
     ...overrides,
   };
 }
@@ -817,8 +821,9 @@ export const at = (hours: number, minutes = 0) => hours * 60 + minutes;
 export function expectSameGame(actual: TestGameState | null, expected: TestGameState | null): void {
   expect(actual).not.toBeNull();
   expect(expected).not.toBeNull();
-  const { minutes: actualMinutes, ...actualRest } = actual!;
-  const { minutes: expectedMinutes, ...expectedRest } = expected!;
+  // Los consejos vistos (HU-91) no cuentan como cambio de la partida.
+  const { minutes: actualMinutes, seenHints: _a, ...actualRest } = actual!;
+  const { minutes: expectedMinutes, seenHints: _b, ...expectedRest } = expected!;
   expect(actualRest).toEqual(expectedRest);
   expect(Math.abs(actualMinutes - expectedMinutes)).toBeLessThanOrEqual(1);
 }
@@ -957,6 +962,8 @@ export interface AudioState {
   music: string | null;
   musicStarts: number;
   running: boolean;
+  ambience: string[];
+  ambienceGain: number | null;
 }
 
 export async function audioState(page: Page): Promise<AudioState> {
@@ -1400,3 +1407,35 @@ export async function playFishingGame(page: Page): Promise<void> {
       }),
   );
 }
+
+// --- Vida del juego (HU-89 a HU-92) ---
+
+// HU-89: los textos que flotan ahora encima del personaje.
+export async function floatingTexts(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const game = (window as unknown as GameWindow).game;
+    return (game.scene.getScene('GameScene') as unknown as { getFloatingTexts(): string[] }).getFloatingTexts();
+  });
+}
+
+// HU-90: los animales que se ven en la zona, con su posición en casillas.
+export async function animals(page: Page): Promise<{ kind: string; x: number; y: number }[]> {
+  return page.evaluate(() => {
+    const game = (window as unknown as GameWindow).game;
+    const scene = game.scene.getScene('GameScene') as unknown as { getAnimals(): { kind: string; x: number; y: number }[] };
+    return scene.getAnimals();
+  });
+}
+
+// HU-91: el consejo que se ve ahora, o null.
+export async function visibleHint(page: Page): Promise<string | null> {
+  return page.evaluate(() => {
+    const game = (window as unknown as GameWindow).game;
+    if (!game.scene.isActive('HudScene')) return null;
+    return (game.scene.getScene('HudScene') as unknown as { getVisibleHint(): string | null }).getVisibleHint();
+  });
+}
+
+// HU-91: todos los consejos, para dar por vistos todos menos alguno.
+export const HINTS = ['moverse', 'interactuar', 'inventario', 'objetivos', 'mapa', 'energia'];
+export const allHintsBut = (...unseen: string[]) => HINTS.filter((hint) => !unseen.includes(hint));

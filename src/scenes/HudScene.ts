@@ -3,6 +3,7 @@ import { COLORS, ENERGY_COLORS, FONT_FAMILY, HUD_BORDER, MAX_ENERGY } from '../c
 import { getDay, getTimeText, isDaytime } from '../systems/time';
 import { contestCountdown } from '../systems/fair';
 import { getGameState, isGameInProgress } from '../systems/gameState';
+import { HINT_MS, HINT_TITLE, takeNextHint } from '../systems/hints';
 
 const MARGIN = 16;
 const PADDING = 10;
@@ -12,6 +13,7 @@ const ICON_SIZE = 32;
 const ROW_HEIGHT = ICON_SIZE;
 const BAR_HEIGHT = 10;
 const PANEL_RADIUS = 6;
+const HINT_WIDTH = 440;
 const BACKGROUND = Phaser.Display.Color.HexStringToColor(COLORS.background).color;
 
 // Interfaz fija durante la partida. Se dibuja por encima de la partida y del menú de pausa.
@@ -20,6 +22,7 @@ const BACKGROUND = Phaser.Display.Color.HexStringToColor(COLORS.background).colo
 // - Arriba a la derecha, la moneda y el dinero (HU-16) y, debajo, el rayo, la energía ("[actual]/100") y su
 //   barra de colores (HU-14).
 // - HU-60: durante el concurso de pesca, la cuenta atrás en un panel debajo del día y la hora.
+// - HU-91: abajo a la izquierda, los consejos, uno cada vez y solo cuando la partida está libre.
 export class HudScene extends Phaser.Scene {
   private panels!: Phaser.GameObjects.Graphics;
   private timeIcon!: Phaser.GameObjects.Image;
@@ -30,6 +33,9 @@ export class HudScene extends Phaser.Scene {
   private energy!: Phaser.GameObjects.Text;
   private energyBar!: Phaser.GameObjects.Rectangle;
   private rightPanel!: Phaser.Geom.Rectangle;
+  private hint!: Phaser.GameObjects.Container;
+  private hintText!: Phaser.GameObjects.Text;
+  private hintTimer: number | undefined;
 
   constructor() {
     super('HudScene');
@@ -64,6 +70,53 @@ export class HudScene extends Phaser.Scene {
     this.add.rectangle(contentLeft, barY, innerWidth, BAR_HEIGHT, ENERGY_COLORS.empty).setOrigin(0, 0).setName('barra-energia-fondo');
     this.energyBar = this.add.rectangle(contentLeft, barY, innerWidth, BAR_HEIGHT, ENERGY_COLORS.high).setOrigin(0, 0).setName('barra-energia');
     this.rightPanel = new Phaser.Geom.Rectangle(left, MARGIN, innerWidth + PADDING * 2, barY + BAR_HEIGHT + PADDING - MARGIN);
+
+    this.createHint();
+  }
+
+  // HU-91: recuadro del consejo, abajo a la izquierda. Se crea oculto y se rellena con cada consejo.
+  private createHint(): void {
+    window.clearTimeout(this.hintTimer);
+    const title = this.add
+      .text(PADDING, PADDING, HINT_TITLE, { fontFamily: FONT_FAMILY, fontSize: '18px', color: COLORS.selected })
+      .setName('consejo-titulo');
+    this.hintText = this.add
+      .text(PADDING, PADDING + 26, '', {
+        fontFamily: FONT_FAMILY,
+        fontSize: '20px',
+        color: COLORS.text,
+        wordWrap: { width: HINT_WIDTH - PADDING * 2 },
+      })
+      .setName('consejo');
+    const box = this.add.graphics();
+    this.hint = this.add.container(MARGIN, 0, [box, title, this.hintText]).setVisible(false).setDepth(150);
+    this.hint.setData('box', box);
+  }
+
+  private showHint(text: string): void {
+    this.hintText.setText(text);
+    const height = this.hintText.y + this.hintText.height + PADDING;
+    const box = this.hint.getData('box') as Phaser.GameObjects.Graphics;
+    box.clear();
+    box.fillStyle(BACKGROUND, 1).fillRoundedRect(0, 0, HINT_WIDTH, height, PANEL_RADIUS);
+    box.lineStyle(2, HUD_BORDER, 1).strokeRoundedRect(0, 0, HINT_WIDTH, height, PANEL_RADIUS);
+    this.hint.setY(this.scale.height - MARGIN - height).setVisible(true);
+    // Tiempo real, como los mensajes temporales (src/ui/message.ts).
+    this.hintTimer = window.setTimeout(() => this.hint.setVisible(false), HINT_MS);
+  }
+
+  // Muestra el siguiente consejo si no se ve otro y la partida está libre: sin pausa, diálogos, menús ni cuadros.
+  private updateHint(): void {
+    if (this.hint.visible) return;
+    const game = this.scene.get('GameScene') as unknown as { isFree(): boolean };
+    if (!this.scene.isActive('GameScene') || !game.isFree()) return;
+    const next = takeNextHint();
+    if (next) this.showHint(next.text);
+  }
+
+  // El consejo que se ve ahora, o null (para los tests).
+  getVisibleHint(): string | null {
+    return this.hint.visible ? this.hintText.text : null;
   }
 
   // Se actualiza en cada fotograma, así que cualquier cambio de dinero se ve al instante.
@@ -81,6 +134,7 @@ export class HudScene extends Phaser.Scene {
     this.energyBar.setScale(Math.max(0, Math.min(1, state.energy / MAX_ENERGY)), 1).setFillStyle(energyColor(state.energy));
 
     this.drawPanels();
+    this.updateHint();
   }
 
   private icon(key: string, x: number, y: number): Phaser.GameObjects.Image {

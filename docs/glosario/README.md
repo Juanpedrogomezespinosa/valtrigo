@@ -14,6 +14,7 @@ Archivo generado con `python3 tools/generar-glosario.py`. No lo edites a mano.
 - [Platos](#platos)
 - [Mejoras](#mejoras)
 - [Naturaleza](#naturaleza)
+- [Animales y efectos](#animales-y-efectos)
 - [Edificios y pueblo](#edificios-y-pueblo)
 - [Interiores](#interiores)
 - [Huerto](#huerto)
@@ -171,6 +172,25 @@ El icono de cada mejora en la pestaña "Mejoras" de la tienda (HU-85). Reutiliza
 <td align="center"><img src="img/cesped.png" alt="Césped"><br>Césped</td>
 <td align="center"><img src="img/camino.png" alt="Camino de tierra"><br>Camino de tierra</td>
 <td align="center"><img src="img/agua.png" alt="Agua del lago (centro, brillo y orilla)"><br>Agua del lago (centro, brillo y orilla)</td>
+</tr>
+</table>
+
+## Animales y efectos
+
+Los animales de la granja, el lago y la plaza, las hojas que caen en las zonas exteriores y, en los créditos finales, los rayos de sol y la sombra de las nubes.
+
+<table>
+<tr>
+<td align="center"><img src="img/gallina-blanca.png" alt="Gallina blanca (de pie y picoteando)"><br>Gallina blanca (de pie y picoteando)</td>
+<td align="center"><img src="img/gallina-marron.png" alt="Gallina marrón (de pie y picoteando)"><br>Gallina marrón (de pie y picoteando)</td>
+<td align="center"><img src="img/rana.png" alt="Rana (quieta y saltando)"><br>Rana (quieta y saltando)</td>
+<td align="center"><img src="img/mariposa-roja.png" alt="Mariposa roja (de día, en la plaza)"><br>Mariposa roja (de día, en la plaza)</td>
+</tr>
+<tr>
+<td align="center"><img src="img/mariposa-azul.png" alt="Mariposa azul (de día, en la plaza)"><br>Mariposa azul (de día, en la plaza)</td>
+<td align="center"><img src="img/hoja.png" alt="Hoja que cae (en cada uno de sus colores)"><br>Hoja que cae (en cada uno de sus colores)</td>
+<td align="center"><img src="img/nube.png" alt="Nube (su sombra, en los créditos)"><br>Nube (su sombra, en los créditos)</td>
+<td align="center"><img src="img/rayos.png" alt="Rayos de sol (en los créditos)"><br>Rayos de sol (en los créditos)</td>
 </tr>
 </table>
 

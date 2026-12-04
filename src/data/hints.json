@@ -1,0 +1,13 @@
+{
+  "title": "Consejo",
+  "seconds": 6,
+  "lowEnergy": 30,
+  "hints": {
+    "moverse": "Muévete con las flechas o WASD. Escape abre la pausa.",
+    "interactuar": "Pulsa E para hablar o interactuar.",
+    "inventario": "Pulsa I para abrir el inventario.",
+    "objetivos": "Pulsa O para ver tus objetivos.",
+    "mapa": "Pulsa M para ver el mapa del pueblo.",
+    "energia": "Te queda poca energía: come algo o duerme en tu cama."
+  }
+}

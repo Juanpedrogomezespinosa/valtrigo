@@ -3,6 +3,7 @@ import practice from '../data/practice.json';
 import { NEW_GAME, WAKE_UP_MINUTES } from '../config';
 import { FAIR_WAKE_UP_MINUTES, isFairDay } from './fair';
 import { createNewGameState, type GameState, type PlotState } from './gameState';
+import { HINT_IDS } from './hints';
 import { findMapPoint, getProperty, pointTile, type ZoneId } from './zones';
 
 // Partidas de práctica (HU-61). Datos en src/data/practice.json: cada partida es una partida nueva con los
@@ -48,6 +49,7 @@ export function createPracticeState(scene: Phaser.Scene, title: string): { state
     pickedUpItems: [...(game.pickedUpItems ?? [])],
     visitedZones: [...(game.visitedZones ?? [])],
     plots: structuredClone(game.plots ?? {}),
+    seenHints: [...HINT_IDS], // HU-91: las partidas de práctica no muestran consejos
   };
   return { state, facing: getProperty(point, 'mirando') };
 }

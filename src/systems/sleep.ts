@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MAX_ENERGY, WAKE_UP_MINUTES } from '../config';
 import { FAIR_WAKE_UP_MINUTES, isFairDay } from './fair';
-import { createNewGameState, emptyDayStats, getGameState, type GameState } from './gameState';
+import { addStats, createNewGameState, emptyDayStats, getGameState, type GameState } from './gameState';
 import { growOvernight } from './farm';
 import { readSave } from './save';
 import { findMapPoint, pointTile } from './zones';
@@ -19,6 +19,7 @@ function wakeUp(scene: Phaser.Scene, base: GameState, day: number): GameState {
     minutes: isFairDay(day) ? FAIR_WAKE_UP_MINUTES : WAKE_UP_MINUTES,
     energy: MAX_ENERGY,
     dayStats: emptyDayStats(),
+    totalStats: addStats(base.totalStats, base.dayStats), // HU-92
     dayEvents: [],
     foraged: [], // HU-50: los puntos del bosque vuelven a aparecer
     fishingContest: null, // HU-60: un concurso que no ha terminado antes de dormir se pierde

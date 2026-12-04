@@ -1,3 +1,4 @@
+import { HINT_IDS } from './hints';
 import { emptyDayStats, type GameState } from './gameState';
 import { defaultAppearance } from './appearance';
 
@@ -45,6 +46,10 @@ export function readSave(): GameState | null {
         questProgress: state.questProgress ?? {},
         pickedUpItems: state.pickedUpItems ?? [],
         dayStats: state.dayStats ?? emptyDayStats(),
+        // Las partidas guardadas antes de HU-92 empiezan a contar los totales al cargarse, y las de antes de HU-91
+        // dan todos los consejos por vistos.
+        totalStats: state.totalStats ?? emptyDayStats(),
+        seenHints: state.seenHints ?? HINT_IDS,
         dayEvents: state.dayEvents ?? [],
         visitedZones: state.visitedZones ?? [],
         plots: state.plots ?? {},
@@ -69,9 +74,11 @@ export function readSave(): GameState | null {
 }
 
 // Indica si la partida guardada coincide con el estado indicado, es decir, si no hay cambios sin guardar.
+// Los consejos vistos (HU-91) no cuentan: ver un consejo no es progreso.
 export function isSaved(state: GameState): boolean {
   const saved = readSave();
-  return saved !== null && JSON.stringify(saved) === JSON.stringify(state);
+  const withoutHints = (game: GameState) => JSON.stringify({ ...game, seenHints: [] });
+  return saved !== null && withoutHints(saved) === withoutHints(state);
 }
 
 // Guarda la partida y sobrescribe la anterior, si la había.

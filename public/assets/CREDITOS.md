@@ -90,6 +90,24 @@ Archivos de Ninja Adventure (https://pixel-boy.itch.io/ninja-adventure-asset-pac
 | audio/sfx/pesca-carrete.wav | Audio/Sounds/Menu/Move1.wav |
 | audio/sfx/pesca-captura.wav | Audio/Sounds/Bonus/PowerUp1.wav |
 | audio/sfx/pesca-escapa.wav | Audio/Sounds/Menu/Cancel2.wav |
+| sprites/animales/gallina-blanca.png | Actor/Animal/Chicken/SpriteSheetWhite.png, primera columna (32×16) |
+| sprites/animales/gallina-marron.png | Actor/Animal/Chicken/SpriteSheetBrown.png, primera columna (32×16) |
+| sprites/animales/rana.png | Actor/Animal/Frog/SpriteSheet.png, primera columna (32×16) |
+| sprites/animales/mariposa-roja.png | Actor/Monster/Butterfly/SpriteSheet.png |
+| sprites/animales/mariposa-azul.png | Actor/Monster/ButterflyBlue/SpriteSheet.png |
+| sprites/efectos/hoja.png | FX/Particle/Leaf.png |
+| sprites/efectos/nube.png | FX/Particle/Clouds.png, una nube |
+| sprites/efectos/rayos.png | FX/Environment/Raylight.png |
+| audio/sfx/cavar.wav | Audio/Sounds/Hit & Impact/Impact3.wav |
+| audio/sfx/sembrar.wav | Audio/Sounds/Elemental/Grass2.wav |
+| audio/sfx/regar.wav | Audio/Sounds/Elemental/Water3.wav |
+| audio/sfx/cosechar.wav | Audio/Sounds/Bonus/Bonus3.wav |
+| audio/sfx/talar.wav | Audio/Sounds/Hit & Impact/Hit5.wav |
+| audio/sfx/recoger.wav | Audio/Sounds/Bonus/Bonus2.wav |
+| audio/ambiente/agua.mp3 | Audio/Sounds/Ambient/River.wav |
+| audio/ambiente/dia.mp3 | Audio/Sounds/Ambient/Wind2.wav mezclado con trinos de Audio/Sounds/Creature/Bird.wav |
 
 Las hojas de personajes miden 64×112: 4 columnas (mirando abajo, arriba, izquierda y derecha)
 y 7 filas de 16×16. Las 4 primeras filas son la animación de andar.
+
+audio/ambiente/grillos.wav se genera con `node tools/generar-efectos.mjs` (propio).

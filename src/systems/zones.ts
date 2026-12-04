@@ -22,6 +22,11 @@ export interface MapObject {
 export const ZONES = zonesData;
 
 // Clave con la que se carga el mapa de cada zona.
+// HU-90: las zonas exteriores tienen animales, hojas que caen y sonido ambiente.
+export function isOutdoor(zone: ZoneId): boolean {
+  return 'outdoor' in ZONES[zone];
+}
+
 export function mapKey(zone: ZoneId): string {
   return `map-${zone}`;
 }

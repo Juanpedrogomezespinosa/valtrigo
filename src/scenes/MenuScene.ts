@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { playMusic, stopMusic } from '../systems/audio';
+import { playMusic, stopAmbience, stopMusic } from '../systems/audio';
 import { createNewGameState, isGameInProgress, startGame } from '../systems/gameState';
 import { hasSavedGame, readSave } from '../systems/save';
 import { showConfirmDialog } from '../ui/confirmDialog';
@@ -40,6 +40,7 @@ export class MenuScene extends Phaser.Scene {
 
   create(): void {
     playMusic(this, 'music-menu');
+    stopAmbience(); // HU-90
 
     addTitle(this, 'Valtrigo');
 

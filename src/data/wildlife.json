@@ -1,0 +1,23 @@
+{
+  "leaves": { "everyMs": 900, "colors": [14256683, 13214247, 11883306, 15094307] },
+  "zones": {
+    "granja": [
+      { "kind": "gallina", "sprite": "gallina-blanca", "x": 5.5, "y": 7.5, "area": [4.7, 6.8, 8.3, 9.3] },
+      { "kind": "gallina", "sprite": "gallina-marron", "x": 7.5, "y": 8.6, "area": [4.7, 6.8, 8.3, 9.3] },
+      { "kind": "gallina", "sprite": "gallina-marron", "x": 12.5, "y": 8.5, "area": [11, 7.6, 15.5, 9.4] }
+    ],
+    "lago": [
+      { "kind": "rana", "sprite": "rana", "x": 5.5, "y": 13.2 },
+      { "kind": "rana", "sprite": "rana", "x": 24.5, "y": 12.5 },
+      { "kind": "rana", "sprite": "rana", "x": 13.5, "y": 17.4 },
+      { "kind": "rana", "sprite": "rana", "x": 10.5, "y": 7.5 }
+    ],
+    "plaza": [
+      { "kind": "mariposa", "sprite": "mariposa-roja", "x": 7, "y": 5.5 },
+      { "kind": "mariposa", "sprite": "mariposa-azul", "x": 29, "y": 6 },
+      { "kind": "mariposa", "sprite": "mariposa-roja", "x": 15.5, "y": 19.5 },
+      { "kind": "mariposa", "sprite": "mariposa-azul", "x": 30, "y": 18.5 },
+      { "kind": "mariposa", "sprite": "mariposa-roja", "x": 10, "y": 22.5 }
+    ]
+  }
+}

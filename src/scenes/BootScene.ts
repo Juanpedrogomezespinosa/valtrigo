@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import dialogues from '../data/dialogues.json';
-import { applySoundSettings, SFX } from '../systems/audio';
+import { AMBIENCE, applySoundSettings, SFX } from '../systems/audio';
 import { loadSettings } from '../systems/settings';
 import { ITEMS } from '../systems/inventory';
+import { ANIMAL_SHEETS } from '../entities/Wildlife';
 import { mapKey, ZONES, type ZoneId } from '../systems/zones';
 
 // Escena de arranque: carga los recursos y abre el menú principal.
@@ -16,7 +17,7 @@ export class BootScene extends Phaser.Scene {
     // para no descargar todas las pistas al arrancar.
     this.load.audio('music-menu', 'assets/audio/menu.mp3');
 
-    for (const { key, path } of Object.values(SFX)) {
+    for (const { key, path } of [...Object.values(SFX), ...Object.values(AMBIENCE)]) {
       this.load.audio(key, path);
     }
 
@@ -43,6 +44,13 @@ export class BootScene extends Phaser.Scene {
     for (const sprite of ['setas', 'arbusto-moras', 'tocon', 'pagina', 'mecanismo', 'guirnalda', 'poste-guirnalda', 'puesto-cosecha', 'puesto-pesca', 'escenario', 'podio', 'fogon']) {
       this.load.image(sprite, `assets/sprites/${sprite}.png`);
     }
+    // Mundo vivo (HU-90) y cinemática de los créditos (HU-88): animales, hojas, rayos de sol y nubes.
+    for (const animal of ANIMAL_SHEETS) {
+      this.load.spritesheet(animal, `assets/sprites/animales/${animal}.png`, { frameWidth: 16, frameHeight: 16 });
+    }
+    this.load.spritesheet('hoja', 'assets/sprites/efectos/hoja.png', { frameWidth: 12, frameHeight: 7 });
+    this.load.image('rayos', 'assets/sprites/efectos/rayos.png');
+    this.load.image('nube', 'assets/sprites/efectos/nube.png');
     // Iconos de la interfaz (HU-80).
     for (const icon of ['sol', 'luna', 'moneda', 'energia']) {
       this.load.image(`icono-${icon}`, `assets/sprites/iconos/${icon}.png`);

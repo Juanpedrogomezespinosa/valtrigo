@@ -4,6 +4,8 @@ import { BootScene } from './scenes/BootScene';
 import { CreditsScene } from './scenes/CreditsScene';
 import { EndCreditsScene } from './scenes/EndCreditsScene';
 import { DaySummaryScene } from './scenes/DaySummaryScene';
+import { GameSummaryScene } from './scenes/GameSummaryScene';
+import { MapScene } from './scenes/MapScene';
 import { DialogScene } from './scenes/DialogScene';
 import { GameScene } from './scenes/GameScene';
 import { HudScene } from './scenes/HudScene';
@@ -54,7 +56,8 @@ const game = new Phaser.Game({
   },
   // El orden marca qué escena se dibuja encima: sobre la partida, la capa de noche, el diálogo, el inventario,
   // los objetivos, la tienda y la pausa;
-  // encima, la interfaz fija (el dinero sigue visible en la pausa, HU-16) y el resumen del día (HU-39);
+  // encima, la interfaz fija (el dinero sigue visible en la pausa, HU-16), el resumen del día (HU-39) y el de la
+  // partida (HU-92);
   // sobre todo, las opciones; y por encima de la partida entera, los créditos finales (HU-88).
   scene: [
     BootScene,
@@ -69,6 +72,7 @@ const game = new Phaser.Game({
     DialogScene,
     InventoryScene,
     ObjectivesScene,
+    MapScene,
     ShopScene,
     ItemChoiceScene,
     MechanismScene,
@@ -76,6 +80,7 @@ const game = new Phaser.Game({
     PauseScene,
     HudScene,
     DaySummaryScene,
+    GameSummaryScene,
     OptionsScene,
     CreditsScene,
     EndCreditsScene,

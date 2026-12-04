@@ -28,14 +28,35 @@ export const SFX = {
   bellLarge: { key: 'sfx-campana-grande', path: 'assets/audio/sfx/campana-grande.wav' },
   bellMedium: { key: 'sfx-campana-mediana', path: 'assets/audio/sfx/campana-mediana.wav' },
   bellSmall: { key: 'sfx-campana-pequena', path: 'assets/audio/sfx/campana-pequena.wav' },
+  // HU-89: trabajos (Ninja Adventure, ver CREDITOS.md).
+  dig: { key: 'sfx-cavar', path: 'assets/audio/sfx/cavar.wav' },
+  sow: { key: 'sfx-sembrar', path: 'assets/audio/sfx/sembrar.wav' },
+  water: { key: 'sfx-regar', path: 'assets/audio/sfx/regar.wav' },
+  harvest: { key: 'sfx-cosechar', path: 'assets/audio/sfx/cosechar.wav' },
+  chop: { key: 'sfx-talar', path: 'assets/audio/sfx/talar.wav' },
+  forage: { key: 'sfx-recoger', path: 'assets/audio/sfx/recoger.wav' },
 } as const;
 
 export type SfxName = keyof typeof SFX;
+
+// HU-90: sonido ambiente de las zonas exteriores, en bucle (ver CREDITOS.md). Se cargan en BootScene.
+export const AMBIENCE = {
+  day: { key: 'ambiente-dia', path: 'assets/audio/ambiente/dia.mp3' },
+  night: { key: 'ambiente-noche', path: 'assets/audio/ambiente/grillos.wav' },
+  water: { key: 'ambiente-agua', path: 'assets/audio/ambiente/agua.mp3' },
+} as const;
+export type AmbienceName = keyof typeof AMBIENCE;
+// El ambiente suena por debajo de los efectos: su volumen es el de los efectos por este factor.
+const AMBIENCE_LEVEL = 0.6;
+// Segundos del fundido al cambiar de ambiente (de día a noche, al entrar o salir de un interior).
+const AMBIENCE_FADE = 1.5;
 
 let currentMusic: { key: string; track: LoopingTrack } | null = null;
 // Cuántas veces ha empezado a sonar una pista. Sirve para comprobar que la música no se reinicia.
 let musicStarts = 0;
 let musicVolume: GainNode | null = null;
+let ambienceVolume: GainNode | null = null;
+const ambience = new Map<AmbienceName, LoopingTrack>();
 
 // Reproduce una música en bucle. Si ya está sonando, no la reinicia,
 // para que no se corte al pasar entre pantallas que comparten música.
@@ -84,6 +105,41 @@ export function musicElapsed(scene: Phaser.Scene, key: string): number | null {
 export function stopMusic(): void {
   currentMusic?.track.stop(0);
   currentMusic = null;
+  stopAmbience(0);
+}
+
+// HU-90: deja sonando exactamente los ambientes indicados. Los que ya suenan siguen sin reiniciarse; los demás
+// entran o salen con un fundido. Se llama en cada fotograma desde la partida, así que no hace nada si no cambia.
+export function setAmbience(scene: Phaser.Scene, wanted: AmbienceName[]): void {
+  const sound = scene.sound;
+  if (!(sound instanceof Phaser.Sound.WebAudioSoundManager)) return;
+  for (const [name, track] of ambience) {
+    if (!wanted.includes(name)) {
+      track.stop(AMBIENCE_FADE);
+      ambience.delete(name);
+    }
+  }
+  for (const name of wanted) {
+    if (ambience.has(name) || !scene.cache.audio.exists(AMBIENCE[name].key)) continue;
+    if (!ambienceVolume) {
+      ambienceVolume = sound.context.createGain();
+      ambienceVolume.gain.value = ambienceGain();
+      ambienceVolume.connect(sound.destination);
+    }
+    const track = new LoopingTrack(sound.context, scene.cache.audio.get(AMBIENCE[name].key) as AudioBuffer, ambienceVolume);
+    track.play();
+    ambience.set(name, track);
+  }
+}
+
+// Detiene el ambiente (al salir al menú principal y durante los créditos finales).
+export function stopAmbience(fade = AMBIENCE_FADE): void {
+  for (const track of ambience.values()) track.stop(fade);
+  ambience.clear();
+}
+
+function ambienceGain(): number {
+  return (getSettings().effectBars / VOLUME_BARS) * AMBIENCE_LEVEL;
 }
 
 // Reproduce un efecto de sonido con el volumen de efectos (HU-29).
@@ -106,6 +162,9 @@ export function applySoundSettings(game: Phaser.Game): void {
   if (musicVolume) {
     musicVolume.gain.value = settings.musicBars / VOLUME_BARS;
   }
+  if (ambienceVolume) {
+    ambienceVolume.gain.value = ambienceGain();
+  }
 }
 
 // Estado real del audio, para los tests.
@@ -114,6 +173,9 @@ export function getAudioState(game: Phaser.Game): {
   muted: boolean;
   music: string | null;
   musicStarts: number;
+  // Ambientes que suenan (HU-90) y su volumen.
+  ambience: string[];
+  ambienceGain: number | null;
   // Si la salida de sonido del juego está en marcha: Phaser la suspende cuando la página pierde el foco.
   running: boolean;
 } {
@@ -123,6 +185,8 @@ export function getAudioState(game: Phaser.Game): {
     muted: game.sound.mute,
     music: currentMusic?.key ?? null,
     musicStarts,
+    ambience: [...ambience.keys()],
+    ambienceGain: ambienceVolume?.gain.value ?? null,
     running: context?.state === 'running',
   };
 }

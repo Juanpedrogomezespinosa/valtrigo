@@ -82,3 +82,36 @@ for (const [name, notes] of Object.entries(EFFECTS)) {
   writeFileSync(`${OUTPUT_DIR}/${name}.wav`, toWav(samples));
   console.log(`${OUTPUT_DIR}/${name}.wav`);
 }
+
+// HU-90: ambiente de noche, grillos en bucle (public/assets/audio/ambiente/grillos.wav). Tres grillos con distinto
+// tono y ritmo: cada canto son unos pulsos muy cortos de una nota aguda. El azar usa una semilla fija, para que el
+// archivo salga siempre igual.
+function crickets() {
+  const seconds = 16;
+  const samples = new Float32Array(seconds * SAMPLE_RATE);
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const voices = [
+    { frequency: 4300, period: 0.9, pulses: 3, volume: 0.16 },
+    { frequency: 4700, period: 1.3, pulses: 4, volume: 0.1 },
+    { frequency: 3900, period: 1.7, pulses: 2, volume: 0.08 },
+  ];
+  for (const voice of voices) {
+    for (let at = random() * voice.period; at < seconds - 0.3; at += voice.period * (0.85 + random() * 0.3)) {
+      for (let pulse = 0; pulse < voice.pulses; pulse++) {
+        const start = Math.round((at + pulse * 0.045) * SAMPLE_RATE);
+        const length = Math.round(0.022 * SAMPLE_RATE);
+        for (let i = 0; i < length && start + i < samples.length; i++) {
+          const t = i / SAMPLE_RATE;
+          const envelope = Math.sin((Math.PI * i) / length);
+          samples[start + i] += voice.volume * envelope * Math.sin(2 * Math.PI * voice.frequency * t);
+        }
+      }
+    }
+  }
+  return samples;
+}
+
+mkdirSync('public/assets/audio/ambiente', { recursive: true });
+writeFileSync('public/assets/audio/ambiente/grillos.wav', toWav(crickets()));
+console.log('public/assets/audio/ambiente/grillos.wav');

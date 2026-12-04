@@ -77,17 +77,21 @@ import {
   todayOrderStatus,
 } from '../systems/orders';
 import { randomInt } from '../systems/random';
-import { spendEnergy, type WorkAction } from '../systems/energy';
+import { energyCost, spendEnergy, type WorkAction } from '../systems/energy';
 import { isShopOpen } from '../systems/economy';
 import { fishingZoneSize, watersSides } from '../systems/upgrades';
 import { ESCAPED_MESSAGE, isFishInZone, REEL_SOUND_MS, startFishingGame, stepFishingGame, type FishingGame } from '../systems/fishingGame';
 import { writeSave } from '../systems/save';
+import { ActionFeedback } from '../ui/actionFeedback';
+import { LOW_ENERGY_HINT, requestHint } from '../systems/hints';
 import type { EndCreditsSceneData } from './EndCreditsScene';
-import { playEffect, playZoneMusic } from '../systems/audio';
+import type { GameSummarySceneData } from './GameSummaryScene';
+import { playEffect, playZoneMusic, setAmbience, type AmbienceName, type SfxName } from '../systems/audio';
+import { FallingLeaves, Wildlife } from '../entities/Wildlife';
 import { isNpcInZone } from '../systems/schedules';
 import { recordEvent } from '../systems/tasks';
 import { stateAfterMidnight, stateAfterSleeping } from '../systems/sleep';
-import { advanceTime } from '../systems/time';
+import { advanceTime, isDaytime } from '../systems/time';
 import {
   acceptQuest,
   canReceiveReward,
@@ -102,7 +106,7 @@ import {
   type Quest,
   saysFairGreeting,
 } from '../systems/quests';
-import { findMapPoint, getProperty, mapKey, mapObjects, musicKey, pointTile, ZONES, type MapObject, type TilePosition, type ZoneId } from '../systems/zones';
+import { findMapPoint, getProperty, isOutdoor, mapKey, mapObjects, musicKey, pointTile, ZONES, type MapObject, type TilePosition, type ZoneId } from '../systems/zones';
 import { showConfirmDialog } from '../ui/confirmDialog';
 import { showMessage } from '../ui/message';
 import { drink, FOUNTAIN, throwCoin } from '../systems/fountain';
@@ -229,6 +233,11 @@ export class GameScene extends Phaser.Scene {
   // Quién habla en el diálogo abierto (un NPC, "cartel"...), o null si no hay diálogo.
   private dialogSpeaker: string | null = null;
   private indicator!: Phaser.GameObjects.Text;
+  // HU-90: animales y hojas que caen.
+  private wildlife!: Wildlife;
+  private leaves: FallingLeaves | null = null;
+  // HU-89: textos flotantes encima del personaje.
+  private feedback!: ActionFeedback;
   private changingZone = false;
   // Puerta cerrada que ya ha mostrado su aviso (HU-17 y HU-57). No vuelve a avisar hasta que el personaje
   // deja de caminar hacia ella.
@@ -272,12 +281,15 @@ export class GameScene extends Phaser.Scene {
     const obstacles = map.createLayer('obstaculos', tiles)!;
     obstacles.setCollisionByExclusion([-1]);
     this.obstacles = obstacles;
+    // HU-90: los animales se crean antes que el personaje, para dibujarse por debajo de él.
+    this.wildlife = new Wildlife(this, state.zone);
     this.fishing = null;
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
 
     this.player = new Player(this, state.position, this.facing, playerTexture(this, state.appearance));
     this.player.setObstacles(obstacles);
     this.physics.add.collider(this.player, obstacles);
+    this.feedback = new ActionFeedback(this, () => ({ x: this.player.x, top: this.player.y - TILE_SIZE / 2 }));
 
     const objects = mapObjects(this, state.zone);
     this.doors = objects.filter((object) => object.name === 'puerta').map((object) => this.createDoor(object));
@@ -355,6 +367,7 @@ export class GameScene extends Phaser.Scene {
       .setVisible(false);
 
     this.setUpCamera(map.widthInPixels, map.heightInPixels);
+    this.leaves = isOutdoor(state.zone) ? new FallingLeaves(this, this.cameras.main) : null;
     this.setUpKeys();
 
     // HU-31: la música de la zona. Si es la misma que ya suena, no se reinicia.
@@ -366,6 +379,8 @@ export class GameScene extends Phaser.Scene {
         this.scene.launch(key);
       }
     }
+
+    requestHint('moverse'); // HU-91: solo sale en una partida nueva, que no lo ha visto
 
     if (this.notice) {
       this.openDialog({ speaker: 'aviso', title: ZONES[state.zone].name, lines: [this.notice], typewriter: false });
@@ -385,6 +400,9 @@ export class GameScene extends Phaser.Scene {
     this.updateNpcPresence();
     this.updateNpcMarkers();
     this.updateFishingGame(delta);
+    this.feedback.update(); // HU-89
+    this.updateLife(delta); // HU-90
+    if (getGameState().energy <= LOW_ENERGY_HINT) requestHint('energia'); // HU-91
 
     // Durante un cambio de zona, un diálogo o con el inventario abierto, el personaje no se mueve.
     if (this.isBusy()) {
@@ -420,6 +438,10 @@ export class GameScene extends Phaser.Scene {
   // aparece "Estás demasiado cansado", no se gasta nada y devuelve false: la acción no se hace.
   work(action: WorkAction): boolean {
     if (spendEnergy(action)) {
+      // HU-89: cada trabajo suena (lanzar la caña ya tiene su efecto, HU-87) y muestra la energía gastada.
+      const sound = WORK_SOUNDS[action];
+      if (sound) playEffect(this, sound);
+      this.feedback.energySpent(energyCost(action));
       return true;
     }
     showMessage(this.scene.get('HudScene'), byGender(getGameState().appearance, 'Estás demasiado cansado', 'Estás demasiado cansada'), MESSAGE_MS, 'top');
@@ -537,6 +559,7 @@ export class GameScene extends Phaser.Scene {
     keyboard.on('keydown-SHIFT', (event: KeyboardEvent) => !event.repeat && this.toggleRunning());
     keyboard.on('keydown-I', () => this.openOverlay('InventoryScene'));
     keyboard.on('keydown-O', () => this.openOverlay('ObjectivesScene'));
+    keyboard.on('keydown-M', () => this.openOverlay('MapScene')); // HU-92
 
     // Escape abre el menú de pausa y detiene la partida (HU-26), salvo durante un cambio de zona.
     // Con el inventario o los objetivos abiertos, Escape los cierra y no abre la pausa.
@@ -573,6 +596,34 @@ export class GameScene extends Phaser.Scene {
       this.fishing !== null ||
       this.inCeremony
     );
+  }
+
+  // HU-90: los animales, las hojas y el sonido ambiente de la zona. Pájaros de día, grillos de noche y el agua en el
+  // lago; en los interiores, nada.
+  private updateLife(delta: number): void {
+    const { zone } = getGameState();
+    const day = isDaytime();
+    this.wildlife.update(delta, day);
+    this.leaves?.update(delta);
+    const sounds: AmbienceName[] = [];
+    if (isOutdoor(zone)) sounds.push(day ? 'day' : 'night');
+    if ('waterSound' in ZONES[zone]) sounds.push('water');
+    setAmbience(this, sounds);
+  }
+
+  // Animales que se ven (para los tests de HU-90).
+  getAnimals(): { kind: string; x: number; y: number }[] {
+    return this.wildlife.visible();
+  }
+
+  // Textos flotantes que se ven (para los tests de HU-89).
+  getFloatingTexts(): string[] {
+    return this.feedback.visibleTexts();
+  }
+
+  // La partida está libre: sin pausa ni nada abierto que impida moverse. HudScene solo muestra consejos así (HU-91).
+  isFree(): boolean {
+    return !this.isBusy() && !this.scene.isPaused();
   }
 
   // HU-24: E junto a la cama pregunta "¿Dormir?". El cuadro se dibuja en la capa de interfaz.
@@ -645,7 +696,7 @@ export class GameScene extends Phaser.Scene {
   // HU-13 (I) y HU-21 (O): inventario y lista de objetivos. Mientras están abiertos el personaje
   // no se mueve, pero el tiempo sigue (decisión del autor).
   private openOverlay(
-    sceneKey: 'InventoryScene' | 'ObjectivesScene' | 'ShopScene' | 'ItemChoiceScene' | 'MechanismScene' | 'CookScene',
+    sceneKey: 'InventoryScene' | 'ObjectivesScene' | 'MapScene' | 'ShopScene' | 'ItemChoiceScene' | 'MechanismScene' | 'CookScene',
     extra: object = {},
   ): void {
     if (this.isBusy()) {
@@ -718,6 +769,7 @@ export class GameScene extends Phaser.Scene {
     const target = this.interactTarget();
     this.indicator.setVisible(target !== null);
     if (target) {
+      requestHint('interactuar'); // HU-91
       // Sobre el agua, el indicador va dentro de la casilla: encima taparía la cara del personaje.
       const y = target.kind === 'agua' ? target.area.centerY + 4 : target.area.top - 1;
       this.indicator.setPosition(target.area.centerX, y);
@@ -813,8 +865,16 @@ export class GameScene extends Phaser.Scene {
   private showEnding(): void {
     this.openDialog(
       { speaker: 'fin', title: dialogues.ending.title, lines: dialogues.ending.lines, typewriter: false },
-      () => this.showEndCredits(),
+      () => this.showGameSummary(),
     );
+  }
+
+  // HU-92: resumen de la partida, con la partida detenida. Al cerrarlo con E empiezan los créditos finales.
+  private showGameSummary(): void {
+    this.player.stand();
+    this.scene.pause();
+    const data: GameSummarySceneData = { onClose: () => this.showEndCredits() };
+    this.scene.launch('GameSummaryScene', data);
   }
 
   // HU-88: mientras se ven los créditos la partida está detenida (el reloj no avanza). Al volver suena otra vez la
@@ -2154,6 +2214,7 @@ export class GameScene extends Phaser.Scene {
       state.zone = door.zone;
       state.position = pointTile(arrival);
       recordEvent(`visit:${door.zone}`); // HU-63: entrar en una zona por su puerta
+      requestHint('mapa'); // HU-91
       if (!state.visitedZones.includes(door.zone)) {
         state.visitedZones.push(door.zone);
       }
@@ -2178,6 +2239,16 @@ const DIRECTION_STEP: Record<Direction, TilePosition> = {
 };
 // Lo que tarda una caja en avanzar una casilla al empujarla.
 const CRATE_PUSH_MS = 150;
+
+// HU-89: el efecto de cada trabajo. Lanzar la caña no está porque ya suena con su propio efecto (HU-87).
+const WORK_SOUNDS: Partial<Record<WorkAction, SfxName>> = {
+  dig: 'dig',
+  sow: 'sow',
+  water: 'water',
+  harvest: 'harvest',
+  chop: 'chop',
+  forage: 'forage',
+};
 
 // Interior del corral de las cajas (HU-79), en casillas.
 function corralArea(object: MapObject): Phaser.Geom.Rectangle {

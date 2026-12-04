@@ -1,24 +1,313 @@
 {
-  "music": { "key": "music-creditos", "path": "assets/audio/creditos.mp3", "seconds": 225 },
+  "music": {
+    "key": "music-creditos",
+    "path": "assets/audio/creditos.mp3",
+    "seconds": 225
+  },
   "introSeconds": 34,
   "title": "Valtrigo",
   "cinematic": {
-    "zone": "plaza",
-    "path": [
-      { "at": 0, "x": 20, "y": 25 },
-      { "at": 11, "x": 17, "y": 16 },
-      { "at": 19, "x": 26, "y": 13 },
-      { "at": 27, "x": 19.5, "y": 7 },
-      { "at": 36, "x": 19.5, "y": 7 },
-      { "at": 120, "x": 9, "y": 15 },
-      { "at": 225, "x": 31, "y": 15 }
+    "fadeBetweenZones": 0.7,
+    "shots": [
+      {
+        "zone": "lago",
+        "from": 0,
+        "to": 9,
+        "path": [
+          [
+            22,
+            11
+          ],
+          [
+            17,
+            10.5
+          ],
+          [
+            12,
+            11
+          ]
+        ]
+      },
+      {
+        "zone": "granja",
+        "from": 9,
+        "to": 17.5,
+        "path": [
+          [
+            9,
+            8
+          ],
+          [
+            12,
+            7.5
+          ],
+          [
+            15,
+            8.5
+          ]
+        ],
+        "characters": [
+          {
+            "id": "granjero",
+            "x": 16,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "zone": "plaza",
+        "from": 17.5,
+        "to": 28,
+        "path": [
+          [
+            19.5,
+            23
+          ],
+          [
+            21,
+            17
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            19.5,
+            7
+          ]
+        ],
+        "rays": true,
+        "characters": [
+          {
+            "id": "alcalde",
+            "x": 24,
+            "y": 13
+          },
+          {
+            "id": "marta",
+            "x": 28,
+            "y": 14
+          },
+          {
+            "id": "rosa",
+            "x": 16,
+            "y": 17
+          },
+          {
+            "id": "pablo",
+            "x": 21,
+            "y": 17
+          },
+          {
+            "id": "pedro",
+            "x": 12,
+            "y": 15,
+            "walkTo": 30,
+            "from": 17.5,
+            "to": 33
+          }
+        ]
+      },
+      {
+        "zone": "plaza",
+        "from": 28,
+        "to": 36,
+        "path": [
+          [
+            19.5,
+            7
+          ]
+        ],
+        "rays": true
+      },
+      {
+        "zone": "plaza",
+        "from": 36,
+        "to": 72,
+        "path": [
+          [
+            19.5,
+            7
+          ],
+          [
+            15,
+            10
+          ],
+          [
+            9,
+            15
+          ]
+        ]
+      },
+      {
+        "zone": "bosque",
+        "from": 72,
+        "to": 110,
+        "path": [
+          [
+            7,
+            11
+          ],
+          [
+            15,
+            10.5
+          ],
+          [
+            24,
+            11
+          ]
+        ]
+      },
+      {
+        "zone": "barrio",
+        "from": 110,
+        "to": 148,
+        "path": [
+          [
+            6,
+            11
+          ],
+          [
+            14,
+            12
+          ],
+          [
+            23,
+            11
+          ]
+        ],
+        "characters": [
+          {
+            "id": "tomas",
+            "x": 9,
+            "y": 9
+          },
+          {
+            "id": "pablo",
+            "x": 10,
+            "y": 9
+          },
+          {
+            "id": "lucia",
+            "x": 19,
+            "y": 9
+          },
+          {
+            "id": "bruno",
+            "x": 14,
+            "y": 12
+          },
+          {
+            "id": "fran",
+            "x": 21,
+            "y": 12
+          },
+          {
+            "id": "elena",
+            "x": 24,
+            "y": 17
+          },
+          {
+            "id": "bigotes",
+            "x": 12,
+            "y": 18
+          }
+        ]
+      },
+      {
+        "zone": "granja",
+        "from": 148,
+        "to": 186,
+        "path": [
+          [
+            21,
+            15
+          ],
+          [
+            16,
+            12
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        "characters": [
+          {
+            "id": "granjero",
+            "x": 16,
+            "y": 9
+          }
+        ]
+      },
+      {
+        "zone": "lago",
+        "from": 186,
+        "to": 225,
+        "path": [
+          [
+            9,
+            11
+          ],
+          [
+            15,
+            10.5
+          ],
+          [
+            21,
+            11
+          ]
+        ],
+        "characters": [
+          {
+            "id": "granjero",
+            "x": 17,
+            "y": 7
+          }
+        ]
+      }
     ],
-    "characters": [
-      { "id": "alcalde", "x": 24, "y": 13 },
-      { "id": "marta", "x": 28, "y": 14 },
-      { "id": "rosa", "x": 16, "y": 17 },
-      { "id": "pablo", "x": 21, "y": 17 },
-      { "id": "pedro", "x": 3, "y": 15, "walkTo": 36, "from": 4, "to": 28 }
+    "light": [
+      {
+        "at": 0,
+        "night": 0.65,
+        "dusk": 0
+      },
+      {
+        "at": 9,
+        "night": 0.45,
+        "dusk": 0.15
+      },
+      {
+        "at": 17.5,
+        "night": 0.2,
+        "dusk": 0.1
+      },
+      {
+        "at": 24,
+        "night": 0,
+        "dusk": 0
+      },
+      {
+        "at": 170,
+        "night": 0,
+        "dusk": 0
+      },
+      {
+        "at": 190,
+        "night": 0,
+        "dusk": 0.35
+      },
+      {
+        "at": 205,
+        "night": 0.35,
+        "dusk": 0.25
+      },
+      {
+        "at": 220,
+        "night": 0.65,
+        "dusk": 0
+      }
     ]
   },
   "sections": [
@@ -44,6 +333,11 @@
         "Juan Moisés Sánchez Cordero"
       ]
     },
-    { "role": "Desarrollo", "names": ["Juanpe Gómez"] }
+    {
+      "role": "Desarrollo",
+      "names": [
+        "Juanpe Gómez"
+      ]
+    }
   ]
 }

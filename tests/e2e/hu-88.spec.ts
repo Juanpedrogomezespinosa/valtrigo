@@ -39,7 +39,7 @@ const INTRO_SECONDS = 34;
 const BEFORE_LAST = ['encargo-1', 'encargo-2', 'encargo-3', 'encargo-4', 'encargo-5'];
 
 type Card = { role: string; name: string };
-type EndCreditsApi = { getCards(): Card[]; getVisibleCard(): Card | null; getElapsed(): number };
+type EndCreditsApi = { getCards(): Card[]; getVisibleCard(): Card | null; getElapsed(): number; getZone(): string | null };
 
 function credits<T>(page: Page, read: (scene: EndCreditsApi) => T): Promise<T> {
   return page.evaluate(
@@ -61,11 +61,13 @@ async function openFromMenu(page: Page): Promise<void> {
   await expect.poll(async () => (await audioState(page)).music, { timeout: 15000 }).toBe('music-creditos');
 }
 
-// Completa el último encargo y cierra el mensaje de final con E.
+// Completa el último encargo, cierra el mensaje de final con E y cierra con E el resumen de la partida (HU-92).
 async function openFromEnding(page: Page): Promise<void> {
   await startNextTo(page, 'alcalde', { completedQuests: BEFORE_LAST, activeQuests: ['encargo-6'] });
   await talkUntilChoiceOrEnd(page);
   await expect.poll(async () => (await dialogState(page))?.speaker).toBe('fin');
+  await press(page, 'e');
+  await waitForScene(page, 'GameSummaryScene');
   await press(page, 'e');
   await waitForScene(page, 'EndCreditsScene');
 }
@@ -82,14 +84,18 @@ test('Escenario 2: Cinemática al principio', async ({ page }) => {
 
   // Durante la cinemática no aparece ningún nombre.
   const seen = new Set<string>();
+  const zones: string[] = [];
   for (;;) {
     const elapsed = await credits(page, (scene) => scene.getElapsed());
     if (elapsed >= INTRO_SECONDS - 0.5) break;
     expect(await credits(page, (scene) => scene.getVisibleCard())).toBeNull();
     for (const text of await sceneTexts(page, 'EndCreditsScene')) seen.add(text);
+    const zone = await credits(page, (scene) => scene.getZone());
+    if (zone && zones.at(-1) !== zone) zones.push(zone);
     await page.waitForTimeout(500);
   }
-  // Se ve el pueblo (la cámara ampliada sobre la plaza) y el título "Valtrigo".
+  // Se ven el lago, la granja y la plaza (con la cámara ampliada, como en la partida) y el título "Valtrigo".
+  expect(zones).toEqual(['lago', 'granja', 'plaza']);
   expect(seen).toContain('Valtrigo');
   const zoom = await page.evaluate(() => {
     const game = (window as unknown as { game: import('phaser').Game }).game;
@@ -156,4 +162,34 @@ test('Escenario 7: La partida se detiene', async ({ page }) => {
   await page.waitForTimeout(3000); // 3 minutos de juego si el reloj avanzara
 
   expect((await currentGameState(page))!.minutes).toBe(before);
+});
+
+test('Escenario 8: Cámara suave', async ({ page }) => {
+  test.setTimeout(90_000);
+  await openFromMenu(page);
+  // La cámara recorre la plaza hacia la torre entre los segundos 17,5 y 28.
+  await expect.poll(() => credits(page, (scene) => scene.getElapsed()), { timeout: 40_000, intervals: [250] }).toBeGreaterThan(20);
+
+  // Posición de la cámara en cada fotograma durante un segundo, medida dentro del navegador.
+  const positions = await page.evaluate(
+    () =>
+      new Promise<{ x: number; y: number }[]>((resolve) => {
+        const camera = (window as unknown as { game: import('phaser').Game }).game.scene.getScene('EndCreditsScene').cameras.main;
+        const out: { x: number; y: number }[] = [];
+        const frame = () => {
+          out.push({ x: camera.scrollX, y: camera.scrollY });
+          if (out.length < 60) requestAnimationFrame(frame);
+          else resolve(out);
+        };
+        requestAnimationFrame(frame);
+      }),
+  );
+
+  // En cada eje, la cámara avanza siempre en el mismo sentido: nunca vuelve hacia atrás.
+  for (const axis of ['x', 'y'] as const) {
+    const steps = positions.slice(1).map((position, i) => position[axis] - positions[i][axis]).filter((step) => step !== 0);
+    expect(steps.every((step) => Math.sign(step) === Math.sign(steps[0]))).toBe(true);
+  }
+  // Y se ha movido.
+  expect(positions.at(-1)).not.toEqual(positions[0]);
 });

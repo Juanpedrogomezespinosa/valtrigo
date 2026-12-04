@@ -1,0 +1,27 @@
+{
+  "title": "Mapa de Valtrigo",
+  "here": "Estás aquí",
+  "zones": {
+    "casa-tomas": { "x": 100, "y": 160, "small": true },
+    "casa-lucia": { "x": 250, "y": 160, "small": true },
+    "barrio": { "x": 185, "y": 285 },
+    "casa": { "x": 370, "y": 215, "small": true },
+    "torre": { "x": 480, "y": 165, "small": true },
+    "plaza": { "x": 480, "y": 285 },
+    "tienda": { "x": 600, "y": 215, "small": true },
+    "granja": { "x": 780, "y": 285 },
+    "lago": { "x": 480, "y": 410 },
+    "bosque": { "x": 245, "y": 410 }
+  },
+  "paths": [
+    ["barrio", "casa-tomas"],
+    ["barrio", "casa-lucia"],
+    ["barrio", "plaza"],
+    ["plaza", "casa"],
+    ["plaza", "torre"],
+    ["plaza", "tienda"],
+    ["plaza", "granja"],
+    ["plaza", "lago"],
+    ["lago", "bosque"]
+  ]
+}

@@ -1,3 +1,4 @@
+import { requestHint } from './hints';
 import dialogues from '../data/dialogues.json';
 import quests from '../data/quests.json';
 import { isFairDay } from './fair';
@@ -135,6 +136,7 @@ export function acceptQuest(quest: Quest): boolean {
     return false;
   }
   state.activeQuests = [quest.id];
+  requestHint('objetivos'); // HU-91
   return true;
 }
 

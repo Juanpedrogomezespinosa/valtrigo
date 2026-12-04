@@ -25,6 +25,8 @@ test('Escenario 2: Seguir jugando', async ({ page }) => {
   await expect.poll(async () => (await dialogState(page))?.speaker).toBe('fin');
 
   await press(page, 'e');
+  await waitForScene(page, 'GameSummaryScene'); // el resumen de la partida (HU-92)
+  await press(page, 'e');
   await waitForScene(page, 'EndCreditsScene'); // los créditos finales (HU-88)
   await press(page, 'Escape');
   await expect.poll(async () => (await activeScenes(page)).includes('EndCreditsScene')).toBe(false);

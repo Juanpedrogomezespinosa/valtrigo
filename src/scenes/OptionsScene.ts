@@ -25,6 +25,7 @@ const CONTROLS: [string, string][] = [
   ['Pausa', 'Escape'],
   ['Usar objeto', 'E o Enter'],
   ['Pantalla completa', 'F'],
+  ['Mapa', 'M'], // HU-92
 ];
 
 const LEFT = 90;
@@ -161,7 +162,7 @@ export class OptionsScene extends Phaser.Scene {
     this.add.text(TABLE_LEFT, 140, 'Controles', { fontFamily: FONT_FAMILY, fontSize: '26px', color: COLORS.selected });
     const actions = CONTROLS.map(([action], index) =>
       this.add
-        .text(TABLE_LEFT, 190 + index * 40, action, { fontFamily: FONT_FAMILY, fontSize: '22px', color: COLORS.text })
+        .text(TABLE_LEFT, 190 + index * 36, action, { fontFamily: FONT_FAMILY, fontSize: '22px', color: COLORS.text })
         .setName(`accion-${index}`),
     );
     // La columna de las teclas empieza después de la acción más larga ("Pantalla completa").
