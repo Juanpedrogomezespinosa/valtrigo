@@ -1252,6 +1252,7 @@ export class GameScene extends Phaser.Scene {
         clearPlot(tile);
         getGameState().dayStats.harvests += 1; // HU-39
         recordEvent('harvest'); // HU-63
+        getGameState().harvestedOnce = true; // HU-63: "Recoge tu primera cosecha"
       }
     } else if (!plot.watered) {
       if (countItem('regadera') === 0) {

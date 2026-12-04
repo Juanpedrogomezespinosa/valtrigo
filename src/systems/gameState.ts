@@ -100,6 +100,8 @@ export interface GameState {
   solvedPuzzles: string[];
   // Mejoras compradas en la tienda (HU-85): "mochila-grande", "regadera-grande" y "cana-buena".
   upgrades: string[];
+  // Si se ha cosechado alguna vez, para la tarea "Recoge tu primera cosecha" (HU-63).
+  harvestedOnce: boolean;
 }
 
 let current: GameState | null = null;
@@ -143,6 +145,7 @@ export function createNewGameState(scene: Phaser.Scene): GameState {
     fountainDay: null,
     solvedPuzzles: [],
     upgrades: [],
+    harvestedOnce: false,
   };
 }
 

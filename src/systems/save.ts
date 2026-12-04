@@ -69,6 +69,7 @@ export function readSave(): GameState | null {
         fountainDay: state.fountainDay ?? null,
         solvedPuzzles: state.solvedPuzzles ?? [],
         upgrades: state.upgrades ?? [],
+        harvestedOnce: state.harvestedOnce ?? false,
       }
     : null;
 }

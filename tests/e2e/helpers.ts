@@ -122,6 +122,7 @@ export interface TestGameState {
   fountainDay: number | null;
   solvedPuzzles: string[];
   upgrades: string[];
+  harvestedOnce?: boolean;
   seenHints?: string[];
   totalStats?: { moneyEarned: number; harvests: number; fish: number };
 }
@@ -162,6 +163,7 @@ export function savedGame(overrides: Partial<TestGameState> = {}): TestGameState
     fountainDay: null,
     solvedPuzzles: [],
     upgrades: [],
+    harvestedOnce: false,
     seenHints: [...HINTS],
     totalStats: { moneyEarned: 0, harvests: 0, fish: 0 },
     ...overrides,
