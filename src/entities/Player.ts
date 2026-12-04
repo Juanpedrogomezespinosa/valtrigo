@@ -160,7 +160,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const dx = VELOCITY[direction].x * probe;
     const dy = VELOCITY[direction].y * probe;
     // En el eje perpendicular se encoge un poco, para no contar como bloqueo un obstáculo que solo roza el lateral.
-    const margin = 0.1;
+    // Tiene que ser muy pequeño: la física de Phaser ya detiene al personaje con un solapamiento de una fracción
+    // de píxel, y con un margen mayor (era 0,1) ese solapamiento no contaba como bloqueo, la ayuda en las esquinas
+    // no se activaba y el personaje se quedaba clavado (VAL-447).
+    const margin = 0.000001;
     const area = new Phaser.Geom.Rectangle(
       this.body.x + shift.x + dx + (dx === 0 ? margin : 0),
       this.body.y + shift.y + dy + (dy === 0 ? margin : 0),
