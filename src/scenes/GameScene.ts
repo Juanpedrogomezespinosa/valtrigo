@@ -239,7 +239,6 @@ export class GameScene extends Phaser.Scene {
   private stepMs = 0;
   // Inventario (HU-13) o lista de objetivos (HU-21) abiertos: el tiempo sigue, pero el personaje no se mueve.
   private overlayOpen = false;
-  private pauseBlocked = false;
 
   constructor() {
     super('GameScene');
@@ -259,7 +258,6 @@ export class GameScene extends Phaser.Scene {
     this.dialogOpen = false;
     this.dialogSpeaker = null;
     this.overlayOpen = false;
-    this.pauseBlocked = false;
 
     const map = this.make.tilemap({ key: mapKey(state.zone) });
     const tiles = [
@@ -542,7 +540,7 @@ export class GameScene extends Phaser.Scene {
     // Con el inventario o los objetivos abiertos, Escape los cierra y no abre la pausa.
     keyboard.on('keydown-ESC', () => {
       // Con "¿Dormir?" u otro cuadro de "Sí" y "No" abierto, Escape equivale a "No" (lo gestiona el propio cuadro).
-      if (this.changingZone || this.sleeping || this.promptOpen || this.overlayOpen || this.pauseBlocked) {
+      if (this.changingZone || this.sleeping || this.promptOpen || this.overlayOpen) {
         return;
       }
       this.player.stand();
@@ -635,10 +633,6 @@ export class GameScene extends Phaser.Scene {
     this.dialogSpeaker = null;
     this.overlayOpen = false;
     this.sleepUntilMorning(() => stateAfterMidnight(this));
-  }
-
-  blockPause(): void {
-    this.pauseBlocked = true;
   }
 
   isSleeping(): boolean {
