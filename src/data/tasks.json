@@ -31,7 +31,7 @@
     "done": { "anyOf": [{ "questProgress": "encargo-3", "quantity": 5 }, { "questCompleted": "encargo-3" }] }
   },
   { "day": 4, "text": "Vuelve a hablar con la vendedora", "done": { "questCompleted": "encargo-3" } },
-  { "day": 4, "text": "Recoge tu primera cosecha", "done": { "event": "harvest" } },
+  { "day": 4, "text": "Recoge tu primera cosecha", "done": { "harvested": true } },
   { "day": 4, "text": "Visita el barrio, al oeste de la plaza", "done": { "event": "visit:barrio" } },
   { "day": 4, "text": "Compra una mejora en la tienda", "done": { "event": "upgrade" } },
 

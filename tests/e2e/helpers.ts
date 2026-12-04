@@ -122,6 +122,7 @@ export interface TestGameState {
   fountainDay: number | null;
   solvedPuzzles: string[];
   upgrades: string[];
+  harvestedOnce?: boolean;
 }
 
 // Partida guardada de ejemplo, con el formato de src/systems/save.ts.
@@ -160,6 +161,7 @@ export function savedGame(overrides: Partial<TestGameState> = {}): TestGameState
     fountainDay: null,
     solvedPuzzles: [],
     upgrades: [],
+    harvestedOnce: false,
     ...overrides,
   };
 }

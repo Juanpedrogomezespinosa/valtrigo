@@ -63,6 +63,7 @@ test('Escenario 5: Sin tareas', async ({ page }) => {
     completedQuests: ALL_QUESTS,
     openedChests: ['cofre-1', 'cofre-2', 'cofre-3'],
     pickedUpItems: ['pala-de-la-granja'],
+    harvestedOnce: true, // "Recoge tu primera cosecha"
   });
 
   await press(page, 'o');

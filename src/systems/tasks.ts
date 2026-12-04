@@ -9,7 +9,7 @@ import { countItem, type ItemId } from './inventory';
 //   "chop" al talar, "page" al encontrar una página del diario y "contest:cosecha" o "contest:pesca" al
 //   participar en los concursos de la feria y "ceremony" al empezar la ceremonia).
 //   Estas tareas solo aparecen en su día.
-// - `questAccepted`, `questCompleted`, `questProgress`, `hasItem`, `pickedUp` y `chestOpened`: el estado
+// - `questAccepted`, `questCompleted`, `questProgress`, `hasItem`, `pickedUp`, `chestOpened` y `harvested`: el estado
 //   de la partida. Si quedan pendientes, siguen apareciendo los días siguientes hasta que se hacen.
 // - `anyOf`: basta con que se cumpla una de las condiciones.
 
@@ -22,6 +22,7 @@ interface Condition {
   hasItem?: string;
   pickedUp?: string;
   chestOpened?: string;
+  harvested?: boolean;
   anyOf?: Condition[];
 }
 
@@ -58,6 +59,7 @@ function isMet(condition: Condition): boolean {
   if (condition.hasItem) return countItem(condition.hasItem as ItemId) > 0;
   if (condition.pickedUp) return state.pickedUpItems.includes(condition.pickedUp);
   if (condition.chestOpened) return state.openedChests.includes(condition.chestOpened);
+  if (condition.harvested) return state.harvestedOnce;
   return false;
 }
 
