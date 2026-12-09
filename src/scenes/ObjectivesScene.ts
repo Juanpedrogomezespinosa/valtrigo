@@ -170,7 +170,7 @@ export class ObjectivesScene extends Phaser.Scene {
       const description = this.text(LEFT_X, y, mission.description, { fontSize: '18px', color: COLORS.text, wordWrap: { width } });
       y += description.height + 2;
       const npc = dialogues.npcs[mission.npc as keyof typeof dialogues.npcs];
-      const deadline = 'deadline' in mission && mission.deadline ? ` · Antes de las ${mission.deadline}` : '';
+      const deadline = 'deadline' in mission && mission.deadline ? ` · Antes de las ${String(Number(mission.deadline.slice(0, 2)) + 1).padStart(2, '0')}${mission.deadline.slice(2)}` : '';
       const by = this.text(LEFT_X, y, `Encargada por: ${npc.name}${deadline}`, { fontSize: '18px', color: COLORS.text });
       y += by.height + ENTRY_GAP + 6;
     }

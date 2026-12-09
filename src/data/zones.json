@@ -21,7 +21,7 @@
     "music": "assets/audio/torre.mp3",
     "opensOnDay": 5,
     "closedMessage": "La torre está cerrada",
-    "firstVisit": { "npc": "relojera", "text": "La relojera viene a la torre de {desde} a {hasta}" }
+    "firstVisit": { "npc": "relojera", "text": "La relojera viene a la torre de {desde} a 20:00" }
   },
   "granja": {
     "name": "Granja",
@@ -41,7 +41,7 @@
   "barrio": {
     "name": "Barrio",
     "map": "assets/maps/barrio.json",
-    "music": "assets/audio/barrio.mp3"
+    "music": "assets/audio/plaza.mp3"
   },
   "casa-tomas": {
     "name": "Casa de Tomás y Pablo",

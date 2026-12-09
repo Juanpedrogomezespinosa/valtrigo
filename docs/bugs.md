@@ -720,6 +720,240 @@ Fallos en historias que ya se probaron en el sprint 1. Sirven para explicar las 
 - **No bloquea porque:** basta con cruzar una puerta.
 - **Test que lo detecta:** ninguno (HU-26 no abre antes el inventario).
 
+## Versión del sprint 3 (valtrigo-sembrado-sprint-3)
+
+Versión para el sprint 3, en la rama `valtrigo-sembrado-sprint-3`. El planteamiento y el reparto están en docs/bugs-sprint-3.md.
+
+- **Base:** la rama `fixed-sprint-2` (los arreglos del triaje del sprint 2) más los créditos finales (HU-88). No lleva la vida del juego (HU-89 a HU-92).
+- **Bugs pendientes:** B-10, B-13, B-24, B-36, B-43, B-44, B-45, B-50 y B-51. Nadie los encontró en el sprint 2 y siguen en el código tal como se sembraron. Sus fichas están más arriba.
+- **Bugs heredados:** B-08, B-14, B-16, B-22 y B-23. Se siembran como en valtrigo-sembrado; sus fichas están más arriba.
+- **Bugs nuevos y regresiones:** de B-53 a B-70, con sus fichas a continuación.
+- **Sin test que los detecte:** B-55, B-56, B-58, B-60, B-63, B-66 y B-70, además de los cinco del sprint 2 (B-10, B-13, B-43, B-44 y B-51). Se comprobaron con un test provisional, que falla con el bug y pasa sin él. Las historias no se cambian, porque ya están en Jira.
+- **Resultado de la batería:** 30 tests fallan y 351 pasan. Todos los fallos corresponden a un bug sembrado.
+
+### Nuevos (historias del sprint 3)
+
+### B-53 · Día 4, barrio · HU-31
+
+- **Fallo:** al entrar en el barrio sigue sonando la música de la plaza.
+- **Cómo reproducirlo:** ir de la plaza al barrio por el camino del oeste.
+- **Resultado esperado:** la música cambia a la del barrio.
+- **Resultado real:** sigue la de la plaza, sin reiniciarse.
+- **Severidad:** baja.
+- **Por qué está:** enseña a probar la música zona por zona, no solo las primeras que se visitan.
+- **Cómo se siembra:** en src/data/zones.json, poner al barrio la pista assets/audio/plaza.mp3.
+- **No bloquea porque:** solo afecta a la música.
+- **Test que lo detecta:** HU-70, escenario 1 ("Entrar al barrio").
+
+### B-54 · Cualquier día, opciones · HU-33
+
+- **Fallo:** la tabla de controles dice "Inventario: O" y "Objetivos: I".
+- **Cómo reproducirlo:** abrir "Opciones" y leer la tabla de controles. Después, en la partida, pulsar I y O.
+- **Resultado esperado:** Inventario con I y Objetivos con O, como funciona el juego.
+- **Resultado real:** la tabla tiene las dos teclas intercambiadas; el juego funciona bien.
+- **Severidad:** baja.
+- **Por qué está:** enseña a comparar cada fila de una tabla de ayuda con lo que hace de verdad la tecla.
+- **Cómo se siembra:** en OptionsScene (`CONTROLS`), intercambiar las teclas de "Inventario" y "Objetivos".
+- **No bloquea porque:** las teclas funcionan bien.
+- **Test que lo detecta:** HU-33, escenario 3 ("Contenido completo").
+
+### B-55 · Día 1 en adelante, tienda · HU-36
+
+- **Fallo:** la tercera pestaña de la tienda se llama "Upgrades".
+- **Cómo reproducirlo:** abrir la tienda y mirar las pestañas.
+- **Resultado esperado:** "Mejoras" (HU-85). Todos los textos del juego están en español (HU-36).
+- **Resultado real:** "Upgrades".
+- **Severidad:** baja.
+- **Por qué está:** enseña a revisar el idioma de todos los textos, también los de las pestañas y botones.
+- **Cómo se siembra:** en ShopScene (`refresh`), mostrar "Upgrades" como nombre de la pestaña "Mejoras". La pestaña funciona igual.
+- **No bloquea porque:** es solo texto.
+- **Test que lo detecta:** ninguno (el test de idioma de HU-36 no lo detecta).
+
+### B-56 · Día 7, plaza (feria) · HU-58
+
+- **Fallo:** Elena dice "He venido por el networking, pero bueno... el futuro es ansiedad.", la frase de Fran.
+- **Cómo reproducirlo:** el día 7 (o con la partida de práctica "Día 7: la feria"), hablar con Elena y con Fran en la plaza.
+- **Resultado esperado:** Elena dice "He venido porque me han prometido que después pondrán margarita frozen."
+- **Resultado real:** los dos dicen la frase de Fran.
+- **Severidad:** baja.
+- **Por qué está:** enseña a comprobar los textos exactos que da la historia.
+- **Cómo se siembra:** en src/data/dialogues.json, copiar el `fairGreeting` de Fran en el de Elena.
+- **No bloquea porque:** es solo texto.
+- **Test que lo detecta:** ninguno (HU-58 solo comprueba el diálogo de Rosa).
+
+### B-57 · Día 5, torre · HU-64
+
+- **Fallo:** la primera vez que se entra en la torre aparece "La relojera viene a la torre de 9:00 a 20:00".
+- **Cómo reproducirlo:** entrar en la torre por primera vez (abre el día 5). Volver a las 21:00 y ver que la relojera sigue allí.
+- **Resultado esperado:** "La relojera viene a la torre de 9:00 a 22:00".
+- **Resultado real:** "de 9:00 a 20:00". La relojera sí está hasta las 22:00.
+- **Severidad:** baja. El jugador puede dejar de ir cuando todavía podría hablar con ella.
+- **Por qué está:** enseña a contrastar un aviso con el comportamiento real (HU-64 y HU-40).
+- **Cómo se siembra:** en src/data/zones.json, escribir "20:00" en lugar de `{hasta}` en el aviso de la torre.
+- **No bloquea porque:** la relojera está hasta las 22:00.
+- **Test que lo detecta:** HU-64, escenarios 1 ("Primera visita") y 2 ("Cerrar el aviso").
+
+### B-58 · Día 1 en adelante, barrio · HU-70
+
+- **Fallo:** el cartel de la casa de Fran dice "Casa de Elena". Hay dos carteles "Casa de Elena".
+- **Cómo reproducirlo:** en el barrio, leer los carteles de las casas de abajo.
+- **Resultado esperado:** "Casa de Fran".
+- **Resultado real:** "Casa de Elena".
+- **Severidad:** baja.
+- **Por qué está:** enseña a revisar todos los elementos de una lista, no solo el primero.
+- **Cómo se siembra:** en src/data/signs.json, cambiar el texto de `casa-fran`.
+- **No bloquea porque:** es solo texto.
+- **Test que lo detecta:** ninguno (HU-70 solo lee el cartel de la casa de Tomás y Pablo).
+
+### B-59 · Día 1 en adelante, barrio · HU-71
+
+- **Fallo:** Bigotes dice "¡Guau!".
+- **Cómo reproducirlo:** hablar con Bigotes en el barrio.
+- **Resultado esperado:** "¡Miau!".
+- **Resultado real:** "¡Guau!".
+- **Severidad:** baja.
+- **Por qué está:** un fallo de texto fácil para empezar el sprint.
+- **Cómo se siembra:** en src/data/dialogues.json, cambiar las líneas de Bigotes.
+- **No bloquea porque:** la misión de Bigotes se completa igual.
+- **Test que lo detecta:** HU-71, escenario 5 ("Hablar con Bigotes"), y HU-72, escenario 6 ("Encontrar a Bigotes").
+
+### B-60 · Día 1 en adelante, barrio · HU-69 · Bug visual
+
+- **Fallo:** el árbol alto que hay debajo de la entrada del barrio (casillas 28, 13 y 28, 14) tiene la copa verde y el tronco otoñal.
+- **Cómo reproducirlo:** entrar en el barrio desde la plaza y mirar el árbol que queda justo debajo del personaje.
+- **Resultado esperado:** las dos partes son del mismo árbol (HU-69 y glosario visual).
+- **Resultado real:** un árbol mezclado.
+- **Severidad:** baja.
+- **Por qué está:** enseña a comparar con el glosario visual.
+- **Cómo se siembra:** en tools/generar-mapas.mjs, `barrio()` marca el árbol con `map.mixedTree` y `shapeTrees` le pone el tronco del otro color. Después, `node tools/generar-mapas.mjs`. Solo cambia esa casilla y las colisiones son las mismas.
+- **No bloquea porque:** es solo visual.
+- **Test que lo detecta:** ninguno (HU-69 no revisa el barrio).
+
+### B-61 · Día 1 en adelante, plaza · HU-75
+
+- **Fallo:** "Echar una moneda" en la fuente quita 10 monedas.
+- **Cómo reproducirlo:** anotar el dinero, echar una moneda y volver a mirarlo. Con 5 a 9 monedas, intentarlo también.
+- **Resultado esperado:** cuesta 5 monedas.
+- **Resultado real:** cuesta 10; con 5 a 9 monedas aparece "No tienes monedas suficientes".
+- **Severidad:** media.
+- **Por qué está:** enseña a comprobar el dinero antes y después y a probar el valor límite (5 monedas).
+- **Cómo se siembra:** en src/data/fountain.json, poner `coin.cost` a 10.
+- **No bloquea porque:** las pistas también están en los carteles.
+- **Test que lo detecta:** HU-75, escenario 4 ("Echar una moneda").
+
+### B-62 · Cualquier día · HU-34
+
+- **Fallo:** al recargar la página, el volumen de la música y el silencio se conservan, pero los efectos vuelven a 5 barras.
+- **Cómo reproducirlo:** en Opciones, poner música y efectos a valores distintos de los iniciales, recargar la página y volver a Opciones.
+- **Resultado esperado:** se conservan los tres ajustes.
+- **Resultado real:** los efectos vuelven a 5.
+- **Severidad:** baja.
+- **Por qué está:** enseña a probar cada ajuste por separado, no solo el primero.
+- **Cómo se siembra:** en `loadSettings()` (src/systems/settings.ts), usar siempre `DEFAULT_EFFECT_BARS` para los efectos.
+- **No bloquea porque:** se pueden volver a ajustar.
+- **Test que lo detecta:** HU-34, escenario 1 ("Ajustes que se mantienen"), y HU-30, escenario 1 ("Silenciar").
+
+### B-63 · Día 7, lago · HU-60
+
+- **Fallo:** durante el concurso de pesca, cada lanzamiento gasta 6 de energía.
+- **Cómo reproducirlo:** el día 7 (o con la partida de práctica "Día 7: la feria"), inscribirse en el puesto de pesca, ir al lago, anotar la energía y lanzar la caña varias veces.
+- **Resultado esperado:** durante el concurso no se gasta energía.
+- **Resultado real:** baja 6 por lanzamiento.
+- **Severidad:** media.
+- **Por qué está:** enseña a comprobar las reglas especiales de un modo de juego.
+- **Cómo se siembra:** en GameScene, cobrar `work('cast')` también con el concurso en marcha (quitar `!isFishingContestRunning() &&`).
+- **No bloquea porque:** se puede comer o beber de la fuente; con poca energía aparece "Estás demasiado cansado" y basta con recuperarla.
+- **Test que lo detecta:** ninguno (los tests de HU-60 no miran la energía).
+
+### B-64 · Día 2 en adelante · HU-74
+
+- **Fallo:** las misiones con hora límite muestran en la lista de objetivos una hora más de la real. La de Rosa ("Una trucha para Rosa") dice "Antes de las 13:00", pero falla a las 12:00.
+- **Cómo reproducirlo:** el día 3, aceptar la misión de Rosa en el lago, abrir la lista de objetivos (O), apartado "Misiones", y esperar a las 12:00 sin entregar la Trucha.
+- **Resultado esperado:** "Antes de las 12:00".
+- **Resultado real:** "Antes de las 13:00", y a las 12:00 aparece "Misión fallida: Una trucha para Rosa".
+- **Severidad:** media. El jugador cree que tiene una hora más.
+- **Por qué está:** enseña a comparar lo que se anuncia con lo que pasa al llegar la hora.
+- **Cómo se siembra:** en ObjectivesScene, sumar una hora a `mission.deadline` al mostrarla.
+- **No bloquea porque:** la misión se vuelve a ofrecer al día siguiente.
+- **Test que lo detecta:** HU-74, escenario 1 ("Hora límite en la lista").
+
+### B-65 · Menú principal, créditos finales · HU-88
+
+- **Fallo:** en los créditos finales, Moisés Muley Álvarez aparece antes que Mateo José Moya Jiménez.
+- **Cómo reproducirlo:** ver los créditos finales y comparar el orden de los nombres de QA con el de la historia.
+- **Resultado esperado:** el orden de HU-88.
+- **Resultado real:** esos dos nombres están intercambiados.
+- **Severidad:** baja.
+- **Por qué está:** enseña a comprobar una lista entera, no solo que aparezcan los nombres.
+- **Cómo se siembra:** en src/data/endCredits.json, intercambiar esos dos nombres seguidos.
+- **No bloquea porque:** solo afecta a los créditos.
+- **Test que lo detecta:** HU-88, escenario 3 ("Los nombres").
+
+### B-66 · Día 2 en adelante · HU-73
+
+- **Fallo:** con 3 misiones activas, los vecinos que tienen una misión que ofrecer siguen mostrando "!", pero al hablar con ellos dicen "Ya tienes 3 misiones activas".
+- **Condición:** tener 3 misiones activas.
+- **Cómo reproducirlo:** aceptar 3 misiones y buscar a otro vecino con una misión de ese día (por ejemplo, Bruno el día 3).
+- **Resultado esperado:** sin indicador, porque no ofrecería nada.
+- **Resultado real:** aparece "!".
+- **Severidad:** baja.
+- **Por qué está:** enseña a probar un indicador en el límite (3 misiones), no solo en el caso normal.
+- **Cómo se siembra:** en `npcMarker()` (GameScene), quitar la comprobación `canAcceptMoreMissions()`.
+- **No bloquea porque:** solo es un indicador.
+- **Test que lo detecta:** ninguno (HU-73 no prueba el límite de misiones).
+
+### B-67 · Día 3 en adelante, bosque · HU-77
+
+- **Fallo:** si se sale del bosque con algunas losas encendidas, al volver siguen encendidas.
+- **Condición:** salir del bosque sin resolver el acertijo y volver.
+- **Cómo reproducirlo:** pisar 3 losas, salir al lago y volver al bosque.
+- **Resultado esperado:** las losas se apagan.
+- **Resultado real:** siguen encendidas y se puede seguir donde se dejó.
+- **Severidad:** baja. Facilita el acertijo.
+- **Por qué está:** enseña a probar qué pasa al abandonar algo a medias.
+- **Cómo se siembra:** en GameScene, no vaciar `litSlabs` al crear la zona y dibujar las losas encendidas que tenga (`addSlab`).
+- **No bloquea porque:** solo facilita el acertijo.
+- **Test que lo detecta:** HU-77, escenario 5 ("Salir del bosque").
+
+### Regresiones (historias del sprint 2)
+
+### B-68 · Día 2, granja · HU-42 · Bug que vuelve
+
+- **Fallo:** el mismo que B-33, ya corregido. Al sembrar, la semilla no se gasta.
+- **Cómo reproducirlo:** cavar una parcela, sembrar y mirar la cantidad de semillas en el inventario.
+- **Resultado esperado:** 1 semilla menos.
+- **Resultado real:** la misma cantidad.
+- **Severidad:** media. Se puede sembrar todo el huerto con una sola semilla.
+- **Por qué está:** un bug corregido que vuelve. Lo correcto es reabrir el ticket del sprint 2 o enlazar el nuevo al anterior.
+- **Cómo se siembra:** como B-33: en GameScene, no llamar a `removeItem(seed, 1)` al sembrar (y quitar `removeItem` del import).
+- **No bloquea porque:** solo da ventaja.
+- **Test que lo detecta:** HU-42, escenario 1 ("Sembrar").
+
+### B-69 · Día 2 en adelante, lago · HU-48 · Bug que vuelve
+
+- **Fallo:** el mismo que B-37, ya corregido. Si se pulsa E antes de "¡Pica!", aparece "Has tirado demasiado tarde".
+- **Cómo reproducirlo:** lanzar la caña y pulsar E enseguida.
+- **Resultado esperado:** "Has tirado demasiado pronto".
+- **Resultado real:** "Has tirado demasiado tarde".
+- **Severidad:** baja.
+- **Por qué está:** igual que B-68.
+- **Cómo se siembra:** como B-37: cambiar el texto en GameScene (sección de la pesca).
+- **No bloquea porque:** es solo texto.
+- **Test que lo detecta:** HU-48, escenario 3 ("Demasiado pronto").
+
+### B-70 · Día 1 en adelante, plaza (tablón) · HU-53 · Efecto colateral
+
+- **Fallo:** con 3 misiones activas y ningún pedido, el tablón dice "Ya tienes 3 pedidos activos" y no deja aceptar el pedido del día.
+- **Condición:** tener 3 misiones activas.
+- **Cómo reproducirlo:** aceptar 3 misiones de los vecinos y pulsar E junto al tablón.
+- **Resultado esperado:** el tablón ofrece el pedido del día. Las misiones no bloquean los pedidos (HU-53 y HU-72).
+- **Resultado real:** "Ya tienes 3 pedidos activos".
+- **Severidad:** media.
+- **Por qué está:** las misiones (sprint 3) rompen el tablón (sprint 2). Enseña que una función nueva puede romper otra que ya se dio por buena.
+- **Cómo se siembra:** en `todayOrderStatus()` (src/systems/orders.ts), devolver 'full' también con 3 misiones activas.
+- **No bloquea porque:** basta con completar una misión.
+- **Test que lo detecta:** ninguno (HU-53 no tiene misiones activas).
+
 ## Trampas: no son bugs
 
 Comportamientos que pueden parecer fallos pero son lo que piden las historias. Sirven para que el alumnado aprenda a consultar el requisito antes de reportar.

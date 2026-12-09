@@ -3,7 +3,7 @@
   "text": "El agua de la fuente está fresca y limpia.",
   "options": ["Beber", "Echar una moneda", "Nada"],
   "drink": { "energy": 15, "message": "Te sientes con más energía", "already": "Ya has bebido hoy" },
-  "coin": { "cost": 5, "notEnough": "No tienes monedas suficientes" },
+  "coin": { "cost": 10, "notEnough": "No tienes monedas suficientes" },
   "hints": [
     { "text": "Detrás del granero hay algo que brilla.", "unless": { "chestOpened": "cofre-1" } },
     { "text": "El granjero siempre pierde la pala cerca del granero.", "unless": { "pickedUp": "pala-de-la-granja" } },

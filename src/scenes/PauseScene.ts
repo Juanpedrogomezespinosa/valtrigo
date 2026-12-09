@@ -83,6 +83,7 @@ export class PauseScene extends Phaser.Scene {
   private saveGame(): void {
     const state = getGameState();
     if (writeSave(state.zone === 'lago' ? { ...state, position: { x: 15, y: 1 } } : state)) {
+      this.sound.mute = false;
       showMessage(this, 'Partida guardada', SAVED_MESSAGE_MS);
     }
   }

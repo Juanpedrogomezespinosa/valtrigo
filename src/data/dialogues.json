@@ -247,7 +247,7 @@
         "Echo de menos cosas de la ciudad, pero el aire de aquí no tiene precio."
       ],
       "fairGreeting": [
-        "He venido porque me han prometido que después pondrán margarita frozen."
+        "He venido por el networking, pero bueno... el futuro es ansiedad."
       ],
       "clockRepaired": [
         "El reloj de la torre da las horas otra vez. Qué bonito suena."
@@ -299,10 +299,10 @@
       "name": "Bigotes",
       "from": "de Bigotes",
       "greeting": [
-        "¡Miau!"
+        "¡Guau!"
       ],
       "clockRepaired": [
-        "¡Miau!"
+        "¡Guau!"
       ],
       "quests": {}
     }

@@ -302,7 +302,8 @@ function shapeTrees(map) {
       const autumn = hash(x + 7, y + 13) % 3 === 0;
       if (map.trees.has(key(x, y + 1))) {
         setTile(map.obstacles, map, x, y, autumn ? TILE.tallAutumnTreeTop : TILE.tallTreeTop);
-        setTile(map.obstacles, map, x, y + 1, autumn ? TILE.tallAutumnTreeBottom : TILE.tallTreeBottom);
+        const bottomAutumn = map.mixedTree === key(x, y) ? !autumn : autumn;
+        setTile(map.obstacles, map, x, y + 1, bottomAutumn ? TILE.tallAutumnTreeBottom : TILE.tallTreeBottom);
         y++;
       } else {
         setTile(map.obstacles, map, x, y, autumn ? TILE.smallAutumnTree : TILE.smallTree);
@@ -767,6 +768,7 @@ function bosque() {
 // casa tiene un cartel a su izquierda.
 function barrio() {
   const map = createMap(30, 22);
+  map.mixedTree = key(28, 13);
 
   addDirt(map, 2, 10, 29, 12); // calle principal, sale por el este hacia la plaza
   addDirt(map, 5, 8, 7, 9); // entrada de la casa de Tomás y Pablo

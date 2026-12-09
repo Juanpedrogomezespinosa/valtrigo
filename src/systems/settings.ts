@@ -26,7 +26,7 @@ export function loadSettings(): Settings {
     const saved = raw ? (JSON.parse(raw) as Partial<Settings>) : {};
     current = {
       musicBars: clampBars(saved.musicBars ?? DEFAULT_MUSIC_BARS),
-      effectBars: clampBars(saved.effectBars ?? DEFAULT_EFFECT_BARS),
+      effectBars: DEFAULT_EFFECT_BARS,
       muted: saved.muted ?? false,
     };
   } catch {

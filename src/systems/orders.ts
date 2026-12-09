@@ -24,7 +24,7 @@ export function activeOrders(): Order[] {
 export function todayOrderStatus(): 'available' | 'accepted' | 'full' {
   const state = getGameState();
   if (state.acceptedOrderDays.includes(state.day)) return 'accepted';
-  if (state.activeOrders.length >= MAX_ACTIVE_ORDERS) return 'full';
+  if (state.activeOrders.length >= MAX_ACTIVE_ORDERS || state.activeMissions.length >= MAX_ACTIVE_ORDERS) return 'full';
   return 'available';
 }
 

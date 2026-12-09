@@ -27,7 +27,7 @@ import { Chest } from '../entities/Chest';
 import { Npc } from '../entities/Npc';
 import { Player, type Direction } from '../entities/Player';
 import { getGameState, isRunning, setRunning, startGame } from '../systems/gameState';
-import { addItem, canAdd, countItem, removeItem, type ItemId } from '../systems/inventory';
+import { addItem, canAdd, countItem, type ItemId } from '../systems/inventory';
 import {
   clearPlot,
   cropFrame,
@@ -295,7 +295,6 @@ export class GameScene extends Phaser.Scene {
     this.plotViews.clear();
     this.apple = null;
     this.slabs.clear();
-    this.litSlabs.clear();
     this.bellSequence = [];
     this.crates = [];
     this.marks = [];
@@ -1003,7 +1002,7 @@ export class GameScene extends Phaser.Scene {
     const conversation = conversationWith(id);
     if (saysFairGreeting(id)) return null;
     if (conversation.kind === 'complete' || missionToComplete(id) || missionToFind(id)) return '?';
-    if (conversation.kind === 'offer' || (missionToOffer(id) && canAcceptMoreMissions())) return '!';
+    if (conversation.kind === 'offer' || missionToOffer(id)) return '!';
     return null;
   }
 
@@ -1175,7 +1174,6 @@ export class GameScene extends Phaser.Scene {
         items: seeds,
         onChoose: (seed) => {
           if (this.work('sow')) {
-            removeItem(seed, 1);
             sow(tile, seed as SeedId);
             this.refreshPlot(tile);
           }
@@ -1202,7 +1200,7 @@ export class GameScene extends Phaser.Scene {
         if (watersSides()) {
           for (const side of this.sideTiles(tile)) {
             const sidePlot = getPlot(side);
-            if (this.garden!.contains(side.x + 0.5, side.y + 0.5) && sidePlot.seed && !sidePlot.watered) {
+            if (this.garden!.contains(side.x + 0.5, side.y + 0.5) && sidePlot.seed && !sidePlot.watered && this.work('water')) {
               water(side);
               this.refreshPlot(side);
             }
@@ -1635,7 +1633,7 @@ export class GameScene extends Phaser.Scene {
   // HU-77: losas del bosque. Se encienden al pisarlas; pisar una encendida las apaga todas.
   private addSlab(object: MapObject): void {
     const area = tileArea(object);
-    const image = this.add.image(area.centerX, area.centerY, 'losas', isSolved('losas') ? 1 : 0);
+    const image = this.add.image(area.centerX, area.centerY, 'losas', isSolved('losas') || this.litSlabs.has(tileKey(pointTile(object))) ? 1 : 0);
     this.children.moveBelow(image, this.player); // se pisan: por debajo del personaje
     this.slabs.set(tileKey(pointTile(object)), image);
   }
@@ -1945,7 +1943,7 @@ export class GameScene extends Phaser.Scene {
     // HU-60: la primera vez que se lanza la caña después de inscribirse empieza el concurso. Durante el
     // concurso, lanzar la caña no gasta energía.
     startFishingContestIfSignedUp();
-    if (!isFishingContestRunning() && !this.work('cast')) {
+    if (!this.work('cast')) {
       return;
     }
     this.player.stand();
@@ -1982,7 +1980,7 @@ export class GameScene extends Phaser.Scene {
     if (this.fishing.phase === 'waiting') {
       this.stopFishing();
       playEffect(this, 'fishEscape');
-      showMessage(this.scene.get('HudScene'), 'Has tirado demasiado pronto', MESSAGE_MS, 'top');
+      showMessage(this.scene.get('HudScene'), 'Has tirado demasiado tarde', MESSAGE_MS, 'top');
       return;
     }
     this.fishing.timer?.remove();
