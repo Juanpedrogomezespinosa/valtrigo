@@ -23,7 +23,7 @@ Versión para valtrigo-sembrado-sprint-3.vercel.app (rama `valtrigo-sembrado-spr
 
 ## Resumen
 
-32 bugs: 9 pendientes, 5 heredados, 15 nuevos y 3 regresiones. Por dificultad: 15 fáciles, 11 medios y 6 difíciles.
+32 bugs: 9 pendientes, 5 heredados, 15 nuevos y 3 regresiones. Por dificultad: 15 fáciles, 10 medios y 7 difíciles.
 
 | ID | Tipo | Fallo | Historia (sprint) | Dificultad |
 |---|---|---|---|---|
