@@ -102,6 +102,7 @@ Es un proyecto público con un fin doble: servir de base para un curso de testin
 - PauseScene se abre encima de GameScene, que queda en pausa (`scene.pause`). El orden de las escenas en main.ts marca qué se dibuja encima: partida, pausa y, sobre ellas, opciones.
 - Menú de pausa: "Continuar", "Opciones", "Guardar partida" y "Salir al menú principal", con la misma navegación, colores y sonidos que el menú principal (src/ui/menuList.ts, compartido por los dos).
 - Al abrir la pausa aparece seleccionada "Continuar".
+- **Escenas siempre con datos** (triaje del sprint 3, VAL-582): `scene.start` y `scene.launch` pasan siempre un objeto de datos, aunque sea vacío. Si no se pasa, Phaser conserva los datos de la vez anterior: las opciones abiertas desde el menú después de abrirlas desde la pausa volvían a una pausa sin partida (y "Continuar" bloqueaba el juego), y la pausa reabierta salía con "Opciones" seleccionada.
 - "Opciones" desde la pausa abre OptionsScene, y "Volver" o Escape regresan a la pausa con "Opciones" seleccionada. La partida sigue detenida.
 - Escape: en la partida abre la pausa; en la pausa la reanuda; con un cuadro de confirmación abierto equivale a "No".
 - "Guardar partida" en la pausa guarda (sobrescribe la única partida guardada) y muestra "Partida guardada" durante 2 segundos en la parte inferior (src/ui/message.ts). Los mensajes temporales cuentan tiempo real (`setTimeout`), no el reloj de Phaser, que se retrasa si el equipo va cargado. Si el navegador no permite guardar, no se muestra el mensaje.

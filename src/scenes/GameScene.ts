@@ -552,7 +552,7 @@ export class GameScene extends Phaser.Scene {
       if (this.scene.isActive('DialogScene')) {
         this.scene.pause('DialogScene');
       }
-      this.scene.launch('PauseScene');
+      this.scene.launch('PauseScene', {}); // con datos vacíos se abre con "Continuar" seleccionada (VAL-582)
     });
 
     // Las teclas que se soltaron durante la pausa no llegan a esta escena:

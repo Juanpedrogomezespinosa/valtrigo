@@ -133,7 +133,7 @@ export class AppearanceScene extends Phaser.Scene {
     if (this.newGame.overwriteSave) {
       writeSave(state);
     }
-    this.scene.start('GameScene');
+    this.scene.start('GameScene', {});
   }
 
   private valueOf(row: Row): string {
