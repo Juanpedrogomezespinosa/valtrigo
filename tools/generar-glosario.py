@@ -224,6 +224,7 @@ section(
         ('cofre', 'Cofre (cerrado y abierto)', scaled(side_by_side([frame(chest, 0), frame(chest, 1)]))),
         ('mecanismo', 'Mecanismo del reloj (torre)', scaled(load(SPRITES / 'mecanismo.png'))),
         ('campanas', 'Campanas (grande, mediana y pequeña)', scaled(side_by_side([frame(bells, c) for c in range(3)]))),
+        ('partitura', 'Partitura (pared de la torre)', scaled(load(SPRITES / 'partitura.png'))),
     ],
 )
 

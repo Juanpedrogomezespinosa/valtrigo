@@ -242,6 +242,9 @@ Suelos, paredes y muebles de la casa del jugador, la tienda, la torre y las casa
 <td align="center"><img src="img/mecanismo.png" alt="Mecanismo del reloj (torre)"><br>Mecanismo del reloj (torre)</td>
 <td align="center"><img src="img/campanas.png" alt="Campanas (grande, mediana y pequeña)"><br>Campanas (grande, mediana y pequeña)</td>
 </tr>
+<tr>
+<td align="center"><img src="img/partitura.png" alt="Partitura (pared de la torre)"><br>Partitura (pared de la torre)</td>
+</tr>
 </table>
 
 ## Huerto
