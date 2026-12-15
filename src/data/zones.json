@@ -41,7 +41,7 @@
   "barrio": {
     "name": "Barrio",
     "map": "assets/maps/barrio.json",
-    "music": "assets/audio/plaza.mp3"
+    "music": "assets/audio/barrio.mp3"
   },
   "casa-tomas": {
     "name": "Casa de Tomás y Pablo",

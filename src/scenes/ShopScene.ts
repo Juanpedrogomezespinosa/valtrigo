@@ -183,9 +183,8 @@ export class ShopScene extends Phaser.Scene {
   private refresh(): void {
     this.tabTexts.forEach((text, index) => {
       const active = TABS[index] === this.tab;
-      const label = TABS[index] === 'Mejoras' ? 'Upgrades' : TABS[index];
       text.setColor(active ? COLORS.selected : COLORS.text);
-      text.setText(active ? `[ ${label} ]` : label);
+      text.setText(active ? `[ ${TABS[index]} ]` : TABS[index]);
     });
 
     const rows = this.rows();

@@ -295,6 +295,7 @@ export class GameScene extends Phaser.Scene {
     this.plotViews.clear();
     this.apple = null;
     this.slabs.clear();
+    this.litSlabs.clear();
     this.bellSequence = [];
     this.crates = [];
     this.marks = [];
@@ -1633,7 +1634,7 @@ export class GameScene extends Phaser.Scene {
   // HU-77: losas del bosque. Se encienden al pisarlas; pisar una encendida las apaga todas.
   private addSlab(object: MapObject): void {
     const area = tileArea(object);
-    const image = this.add.image(area.centerX, area.centerY, 'losas', isSolved('losas') || this.litSlabs.has(tileKey(pointTile(object))) ? 1 : 0);
+    const image = this.add.image(area.centerX, area.centerY, 'losas', isSolved('losas') ? 1 : 0);
     this.children.moveBelow(image, this.player); // se pisan: por debajo del personaje
     this.slabs.set(tileKey(pointTile(object)), image);
   }
@@ -1943,7 +1944,7 @@ export class GameScene extends Phaser.Scene {
     // HU-60: la primera vez que se lanza la caña después de inscribirse empieza el concurso. Durante el
     // concurso, lanzar la caña no gasta energía.
     startFishingContestIfSignedUp();
-    if (!this.work('cast')) {
+    if (!isFishingContestRunning() && !this.work('cast')) {
       return;
     }
     this.player.stand();
