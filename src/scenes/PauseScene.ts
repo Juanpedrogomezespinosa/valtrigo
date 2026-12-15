@@ -113,6 +113,6 @@ export class PauseScene extends Phaser.Scene {
     // HU-87: si se sale en medio del minijuego de pesca, su escena seguiría dibujando una partida que ya no existe.
     this.scene.stop('FishingScene');
     this.scene.stop('GameScene');
-    this.scene.start('MenuScene');
+    this.scene.start('MenuScene', {});
   }
 }

@@ -70,6 +70,6 @@ export class BootScene extends Phaser.Scene {
     // HU-34: al abrir el juego se cargan los últimos ajustes de sonido guardados.
     loadSettings();
     applySoundSettings(this.game);
-    this.scene.start('MenuScene');
+    this.scene.start('MenuScene', {});
   }
 }

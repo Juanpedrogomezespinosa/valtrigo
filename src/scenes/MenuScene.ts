@@ -89,7 +89,9 @@ export class MenuScene extends Phaser.Scene {
         this.scene.start('PracticeScene'); // HU-61
         break;
       case 'Opciones':
-        this.scene.start('OptionsScene');
+        // Siempre con datos: si no se pasan, Phaser conserva los de la vez anterior y las opciones abiertas
+        // antes desde la pausa volverían a la pausa (VAL-582).
+        this.scene.start('OptionsScene', { returnTo: 'MenuScene' });
         break;
       case 'Créditos': {
         // HU-35 y HU-88: primero los créditos finales y, al terminar o saltarlos, la pantalla de créditos.
@@ -156,6 +158,6 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
     startGame(state);
-    this.scene.start('GameScene');
+    this.scene.start('GameScene', {});
   }
 }
