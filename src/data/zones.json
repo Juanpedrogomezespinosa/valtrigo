@@ -21,7 +21,7 @@
     "music": "assets/audio/torre.mp3",
     "opensOnDay": 5,
     "closedMessage": "La torre está cerrada",
-    "firstVisit": { "npc": "relojera", "text": "La relojera viene a la torre de {desde} a 20:00" }
+    "firstVisit": { "npc": "relojera", "text": "La relojera viene a la torre de {desde} a {hasta}" }
   },
   "granja": {
     "name": "Granja",

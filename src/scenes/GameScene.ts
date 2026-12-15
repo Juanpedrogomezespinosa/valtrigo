@@ -313,6 +313,7 @@ export class GameScene extends Phaser.Scene {
       if (object.name === 'tablon') this.addNoticeBoard(object);
       if (object.name === 'fuente') this.addFountain(object);
       if (object.name === 'mecanismo') this.addMechanism(object);
+      if (object.name === 'partitura') this.addScore(object);
       if (object.name === 'fogon') this.addStove(object);
       if (object.name === 'pagina') this.addDiaryPage(object);
       if (object.name === 'losa') this.addSlab(object);
@@ -1054,6 +1055,23 @@ export class GameScene extends Phaser.Scene {
       interact: () => {
         recordEvent(`read:${id}`); // HU-63
         this.openDialog({ speaker: 'cartel', title: 'Cartel', lines: [signs[id === 'granja' ? 'lago' : id]], typewriter: false });
+      },
+    });
+  }
+
+  // HU-78: la partitura está colgada en la pared de la torre y se lee con E, como un cartel.
+  private addScore(object: MapObject): void {
+    const id = getProperty(object, 'id') as keyof typeof signs;
+    const area = tileArea(object);
+    this.children.moveBelow(this.add.image(area.centerX, area.centerY, 'partitura'), this.player);
+    this.interactables.push({
+      kind: 'cartel',
+      id,
+      area,
+      isAvailable: () => true,
+      interact: () => {
+        recordEvent(`read:${id}`); // HU-63
+        this.openDialog({ speaker: 'cartel', title: 'Partitura', lines: [signs[id]], typewriter: false });
       },
     });
   }

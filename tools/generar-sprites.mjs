@@ -9,6 +9,7 @@
 // - Los iconos de la interfaz (HU-80): sol, luna, moneda y rayo (energía), en public/assets/sprites/iconos/.
 // - Los puzles: losas.png (HU-77, apagada y encendida), campanas.png (HU-78, grande, mediana y pequeña), caja.png y
 //   marca.png (HU-79).
+// - La partitura de la torre (HU-78): partitura.png, una hoja con tres notas colgada en la pared.
 // - La cocina (HU-84): fogon.png y los iconos de los cuatro platos en public/assets/sprites/objetos/.
 // Uso: node tools/generar-sprites.mjs
 //
@@ -519,6 +520,27 @@ function bell(width) {
 }
 
 // Caja de madera con tablas y una cruz.
+// Partitura de la torre (HU-78): una hoja clavada en la pared, con un pentagrama y las tres notas de la melodía
+// (grave, aguda y media).
+function score() {
+  const rows = Array.from({ length: 16 }, () => Array(16).fill('.'));
+  for (let y = 2; y <= 13; y++) {
+    for (let x = 2; x <= 13; x++) rows[y][x] = y === 2 || y === 13 || x === 2 || x === 13 ? 'o' : 'w';
+  }
+  rows[1][7] = rows[1][8] = 'Y'; // clavo
+  for (const y of [4, 6, 8, 10]) for (let x = 3; x <= 12; x++) rows[y][x] = 'Q';
+  const notes = [
+    { x: 4, y: 10, stem: [7, 8, 9], stemX: 5 }, // grave
+    { x: 7, y: 3, stem: [5, 6, 7], stemX: 7 }, // aguda
+    { x: 10, y: 7, stem: [4, 5, 6], stemX: 11 }, // media
+  ];
+  for (const { x, y, stem, stemX } of notes) {
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) rows[y + dy][x + dx] = 'o';
+    for (const sy of stem) rows[sy][stemX] = 'o';
+  }
+  return rows.map((row) => row.join(''));
+}
+
 function crate() {
   return Array.from({ length: 16 }, (_, y) =>
     Array.from({ length: 16 }, (_, x) => {
@@ -714,6 +736,7 @@ const files = {
   [`${SPRITES_DIR}/campanas.png`]: strip([bell(14), bell(10), bell(7)]),
   [`${SPRITES_DIR}/caja.png`]: strip([crate()]),
   [`${SPRITES_DIR}/marca.png`]: strip([mark()]),
+  [`${SPRITES_DIR}/partitura.png`]: strip([score()]),
   [`${SPRITES_DIR}/fogon.png`]: strip([STOVE]),
   [`${SPRITES_DIR}/objetos/sopa-de-setas.png`]: strip([SOUP_ICON]),
   [`${SPRITES_DIR}/objetos/tarta-de-moras.png`]: strip([PIE_ICON]),

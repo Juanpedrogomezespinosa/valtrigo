@@ -569,11 +569,12 @@ function torre() {
   // Mecanismo del reloj (HU-56): obstáculo arriba, en el centro de la sala.
   map.points.push({ name: 'mecanismo', x: 5, y: 2 });
   addDiaryPage(map, { id: 'pagina-5', x: 8, y: 9 });
-  // HU-78: las tres campanas (obstáculos) y la partitura con la pista.
+  // HU-78: las tres campanas (obstáculos) y la partitura con la pista, colgada en el tabique del almacén. Se lee
+  // desde la casilla de encima (1, 6).
   map.points.push({ name: 'campana', x: 1, y: 2, properties: { tamano: 'grande' } });
   map.points.push({ name: 'campana', x: 3, y: 2, properties: { tamano: 'pequena' } });
   map.points.push({ name: 'campana', x: 7, y: 3, properties: { tamano: 'mediana' } });
-  addSign(map, { id: 'partitura', x: 1, y: 6 });
+  map.points.push({ name: 'partitura', x: 1, y: 7, properties: { id: 'partitura' } });
   return map;
 }
 
