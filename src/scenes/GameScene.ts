@@ -1054,7 +1054,7 @@ export class GameScene extends Phaser.Scene {
       isAvailable: () => true,
       interact: () => {
         recordEvent(`read:${id}`); // HU-63
-        this.openDialog({ speaker: 'cartel', title: 'Cartel', lines: [signs[id === 'granja' ? 'lago' : id]], typewriter: false });
+        this.openDialog({ speaker: 'cartel', title: 'Cartel', lines: [signs[id]], typewriter: false });
       },
     });
   }
@@ -1219,7 +1219,7 @@ export class GameScene extends Phaser.Scene {
         if (watersSides()) {
           for (const side of this.sideTiles(tile)) {
             const sidePlot = getPlot(side);
-            if (this.garden!.contains(side.x + 0.5, side.y + 0.5) && sidePlot.seed && !sidePlot.watered && this.work('water')) {
+            if (this.garden!.contains(side.x + 0.5, side.y + 0.5) && sidePlot.seed && !sidePlot.watered) {
               water(side);
               this.refreshPlot(side);
             }
