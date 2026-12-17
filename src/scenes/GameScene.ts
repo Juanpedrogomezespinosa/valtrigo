@@ -86,7 +86,7 @@ import { playEffect, playZoneMusic } from '../systems/audio';
 import { isNpcInZone } from '../systems/schedules';
 import { recordEvent } from '../systems/tasks';
 import { stateAfterMidnight, stateAfterSleeping } from '../systems/sleep';
-import { advanceTime, setClockSpeed } from '../systems/time';
+import { advanceTime } from '../systems/time';
 import {
   acceptQuest,
   canReceiveReward,
@@ -605,7 +605,6 @@ export class GameScene extends Phaser.Scene {
     this.indicator.setVisible(false);
     const wakeUp = () => {
       startGame(nextState());
-      if (withSummary) setClockSpeed(2);
       const data: GameSceneData = { facing: 'down' };
       this.scene.restart(data);
     };
