@@ -27,7 +27,7 @@ import { Chest } from '../entities/Chest';
 import { Npc } from '../entities/Npc';
 import { Player, type Direction } from '../entities/Player';
 import { getGameState, isRunning, setRunning, startGame } from '../systems/gameState';
-import { addItem, canAdd, countItem, type ItemId } from '../systems/inventory';
+import { addItem, canAdd, countItem, removeItem, type ItemId } from '../systems/inventory';
 import {
   clearPlot,
   cropFrame,
@@ -1192,6 +1192,7 @@ export class GameScene extends Phaser.Scene {
         items: seeds,
         onChoose: (seed) => {
           if (this.work('sow')) {
+            removeItem(seed, 1);
             sow(tile, seed as SeedId);
             this.refreshPlot(tile);
           }
