@@ -1999,7 +1999,7 @@ export class GameScene extends Phaser.Scene {
     if (this.fishing.phase === 'waiting') {
       this.stopFishing();
       playEffect(this, 'fishEscape');
-      showMessage(this.scene.get('HudScene'), 'Has tirado demasiado tarde', MESSAGE_MS, 'top');
+      showMessage(this.scene.get('HudScene'), 'Has tirado demasiado pronto', MESSAGE_MS, 'top');
       return;
     }
     this.fishing.timer?.remove();
